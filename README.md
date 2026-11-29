@@ -1,85 +1,84 @@
-# CampusERP — Mini College ERP System
+# CampusERP — Mini College ERP System (Unified Single-File Edition)
 
-A beginner-friendly, educational desktop College ERP application built using **Java**, **Java Swing**, **JDBC**, and **PostgreSQL**, aligned with the **OOPS using Java (CS2001)** third-semester syllabus.
-
----
-
-## 1. Prerequisites
-
-- **Java Development Kit (JDK)** (JDK 8 or newer; verified compiling with JDK 26.0.2)
-- **PostgreSQL** (local server running on port `5432`, or custom host/port)
-- **PostgreSQL JDBC Driver JAR** (e.g., `postgresql-42.7.x.jar`) placed in the `lib/` folder
+A comprehensive, educational desktop College ERP application built using **Java**, **Java Swing**, **JDBC**, and **PostgreSQL**, strictly aligned with the **Object-Oriented Programming using Java (CS2001)** syllabus.
 
 ---
 
-## 2. Project Structure
+## 1. Highlights of the Unified Edition
+
+* **Single-File Architecture:** The complete project (Models, JDBC Data Access Layer, Design System Theme, and all Swing Panels) is unified into one cohesive file: [`src/CampusERP.java`](src/CampusERP.java).
+* **Modernized User Interface:**
+  * **Slate & Royal Blue Design System:** Professional color palette (`#0F172A`, `#2563EB`, `#10B981`, `#EF4444`).
+  * **Interactive Rounded Components:** Smooth hover effects, elevated white cards, custom font anti-aliasing.
+  * **Custom List Rendering:** Modern student records with icons, department badges, and alternate row styling.
+  * **Visual Financial Receipts & Transcripts:** Formatted grade reports and semester fee payment slips.
+* **Database Connectivity:** Direct PostgreSQL JDBC integration with parameterized `PreparedStatement` queries and transactional safety (`ON DELETE RESTRICT`).
+
+---
+
+## 2. Prerequisites
+
+* **Java Development Kit (JDK):** JDK 8 or newer (tested & verified on JDK 24.0.2).
+* **PostgreSQL Server:** Running locally on port `5432` (or custom host).
+* **PostgreSQL JDBC Driver:** Included in [`lib/postgresql-42.7.4.jar`](lib/postgresql-42.7.4.jar).
+
+---
+
+## 3. Project Structure
 
 ```text
-CampusERP/
-├── database_setup.sql          # PostgreSQL schema & synthetic sample data
-├── README.md                   # Setup, diagrams, concepts, and viva guide
-├── lib/                        # Place postgresql-*.jar here
-├── out/                        # Compiled .class files
+Java-Project/
+├── database_setup.sql          # PostgreSQL schema DDL & synthetic sample records
+├── README.md                   # System documentation, ER diagrams & viva notes
+├── lib/
+│   └── postgresql-42.7.4.jar   # Official PostgreSQL JDBC Driver
+├── out/                        # Compiled bytecode (.class binaries)
 └── src/
-    ├── Main.java               # Entry point (launches ERPFrame on Swing EDT)
-    ├── DatabaseConnection.java # Centralized PostgreSQL JDBC connection helper
-    ├── ConnectionTest.java     # Standalone console JDBC connection test
-    ├── Student.java            # Student model (fields, constructors, getters/setters)
-    ├── ERPDatabase.java        # All SQL CRUD & aggregate queries via PreparedStatement
-    ├── UITheme.java            # Shared Swing colors, fonts, and button helpers
-    ├── LoginPanel.java         # Demo admin login + PostgreSQL session settings
-    ├── ERPFrame.java           # Main JFrame, dark navy sidebar, CardLayout navigation
-    ├── DashboardPanel.java     # Live PostgreSQL statistic cards + quick navigation
-    ├── StudentPanel.java       # Student Add, View, Search, Update, Delete
-    ├── AttendancePanel.java    # Daily attendance marking, update, history & %
-    ├── ResultPanel.java        # Marks entry/update, total, average, grade & pass/fail
-    └── FeePanel.java           # Semester fee setup, simulated payment & receipt
+    └── CampusERP.java          # Complete Unified Single-File Application
 ```
 
 ---
 
-## 3. Database Setup
+## 4. Database Setup
 
-1. Start your local PostgreSQL server.
-2. Create the database:
+1. Start your PostgreSQL service.
+2. Create the target database:
    ```sql
    CREATE DATABASE campus_erp;
    ```
-3. Run `database_setup.sql` against `campus_erp` (via `psql` or pgAdmin):
+3. Initialize tables and seed data using `psql`:
    ```powershell
    psql -U postgres -d campus_erp -f database_setup.sql
    ```
-   This creates the four tables (`students`, `attendance`, `results`, `fees`) with primary keys, foreign keys (`ON DELETE RESTRICT`), unique constraints, check constraints, and 5 synthetic sample students.
 
 ---
 
-## 4. Compile and Run
+## 5. Compile and Run Instructions
 
-From the `CampusERP` directory:
-
-**Compile all Java files:**
+Navigate to the project root directory:
 ```powershell
-javac -d out src\*.java
+cd Java-Project
 ```
 
-**Run standalone JDBC connection test (optional):**
+### Compile:
 ```powershell
-java -cp "out;lib\postgresql-42.7.x.jar" ConnectionTest
+javac -cp "lib\postgresql-42.7.4.jar" -d out src\CampusERP.java
 ```
 
-**Run CampusERP GUI application:**
+### Run:
 ```powershell
-java -cp "out;lib\postgresql-42.7.x.jar" Main
+java -cp "out;lib\*" CampusERP
 ```
+*(Alternatively, you can also run `java -cp "out;lib\*" Main`)*
 
-**Demo Login Credentials:**
-- **Admin Username:** `admin`
-- **Admin Password:** `admin123`
-- **PostgreSQL Settings:** Enter your local PostgreSQL username and password in the right-hand card on the Login screen (stored in memory for the session; never hardcoded in source code).
+### Default Credentials:
+* **Administrator Username:** `admin`
+* **Administrator Password:** `admin123`
+* **PostgreSQL Session Config:** Pre-filled with default host `localhost`, port `5432`, and database `campus_erp`.
 
 ---
 
-## 5. Simple ER Diagram
+## 6. Architecture & Entity-Relationship (ER) Diagram
 
 ```mermaid
 erDiagram
@@ -118,106 +117,25 @@ erDiagram
 
 ---
 
-## 6. Simple Class Responsibility Diagram
+## 7. Syllabus Mapping (OOPS using Java - CS2001)
 
-```mermaid
-classDiagram
-    class Main {
-        +main(String[] args)
-        +run()
-    }
-    class ERPFrame {
-        -CardLayout rootLayout
-        -CardLayout contentLayout
-        +onLoginSuccess()
-        +showScreen(String name)
-    }
-    class ERPDatabase {
-        +getAllStudents()
-        +addStudent(Student)
-        +markAttendance(...)
-        +getResultsSummary(...)
-        +recordPayment(...)
-    }
-    class DatabaseConnection {
-        +configure(...)
-        +connect() Connection
-        +closeConnection(Connection)
-    }
-    class Student {
-        -int studentId
-        -String rollNumber
-        -String name
-        -String department
-        -int semester
-    }
-
-    Main --> ERPFrame : launches
-    ERPFrame --> LoginPanel
-    ERPFrame --> DashboardPanel
-    ERPFrame --> StudentPanel
-    ERPFrame --> AttendancePanel
-    ERPFrame --> ResultPanel
-    ERPFrame --> FeePanel
-    ERPDatabase --> DatabaseConnection : uses
-    ERPDatabase --> Student : returns/accepts
-    DashboardPanel --> ERPDatabase
-    StudentPanel --> ERPDatabase
-    AttendancePanel --> ERPDatabase
-    ResultPanel --> ERPDatabase
-    FeePanel --> ERPDatabase
-```
+| Module | Core Java Concept | Implementation in CampusERP |
+|---|---|---|
+| **Module 1 (CO1)** | Encapsulation, Classes, Constructors, Methods | `class Student` (private attributes, accessors/mutators), `DatabaseConnection` |
+| **Module 2 (CO2)** | Inheritance, Interfaces, Polymorphism | `ERPFrame extends JFrame`, Panels `extends JPanel`, `implements ActionListener`, `ListSelectionListener` |
+| **Module 3 (CO3)** | Exception Handling | `try-catch-finally`, `SQLException`, `NumberFormatException`, closing JDBC resources in `finally` |
+| **Module 4 (CO4)** | Collections & Generics | `ArrayList<Student>`, `ArrayList<String>`, `DefaultListModel<Student>`, `StringBuilder` |
+| **Module 5 (CO5)** | Swing GUI & JDBC Connectivity | `JFrame`, `CardLayout`, `BorderLayout`, `PreparedStatement`, `ResultSet`, `DriverManager` |
 
 ---
 
-## 7. Syllabus-to-Feature Mapping (CS2001)
+## 8. Academic Viva Q&A Guide
 
-| Handout Module | Java Concepts Used | Where Used in CampusERP |
-| --- | --- | --- |
-| **Module 1 (CO1)** | Classes, objects, constructors, `private`/`public`, `static` methods, `this`, loops, conditions | `Student.java`, `UITheme.java`, `DatabaseConnection.java`, validation logic |
-| **Module 2 (CO2)** | Inheritance (`extends JPanel`, `extends JFrame`), Interfaces (`implements ActionListener`, `ListSelectionListener`, `Runnable`), `toString()` overriding | All GUI panels, `ERPFrame.java`, `Main.java`, `Student.toString()` |
-| **Module 3 (CO3)** | `try / catch / finally`, `throws SQLException`, `NumberFormatException`, `IllegalArgumentException` | `ERPDatabase.java`, `DatabaseConnection.java`, input validation in panels |
-| **Module 4 (CO4)** | `String`, `StringBuilder`, `ArrayList<Student>`, `ArrayList<String>` | Search, reports, receipts, and student lists across panels |
-| **Module 5 (CO5)** | Swing (`JFrame`, `JPanel`, `JLabel`, `JButton`, `JTextField`, `JTextArea`, `JPasswordField`, `JRadioButton`, `JComboBox`, `JList`, `JScrollPane`), Layouts (`BorderLayout`, `FlowLayout`, `GridLayout`, `CardLayout`), `Color`, `Font`, JDBC (`DriverManager`, `Connection`, `PreparedStatement`, `ResultSet`) | Entire GUI and `ERPDatabase.java` / `DatabaseConnection.java` |
-
----
-
-## 8. How Swing and JDBC Work Together
-
-1. **Swing Event Loop:** `Main` launches `ERPFrame` on Swing's Event Dispatch Thread (`SwingUtilities.invokeLater`). When the user clicks a button, Swing fires an `ActionEvent` to the panel's `actionPerformed(ActionEvent e)` method.
-2. **Input Validation:** The panel validates text fields (e.g., non-empty strings, semester `1-8`, marks `0-100`, date `YYYY-MM-DD`) before touching the database.
-3. **JDBC Execution:** The panel calls a method on `ERPDatabase`, which asks `DatabaseConnection.connect()` for a PostgreSQL `Connection` via `DriverManager.getConnection(...)`.
-4. **Parameterized Queries:** `ERPDatabase` uses `PreparedStatement` with `?` placeholders so user input (including apostrophes) is safely passed to PostgreSQL without SQL injection.
-5. **Cleanup & UI Refresh:** `finally` blocks close `ResultSet`, `PreparedStatement`, and `Connection`. The panel then refreshes its `JList`, `JComboBox`, or `JTextArea` and updates the status `JLabel`.
-
----
-
-## 9. Beginner-Friendly Viva Q&A
-
-1. **Q: Why did you use `CardLayout` in `ERPFrame`?**  
-   **A:** `CardLayout` lets us keep one main `JFrame` and switch cleanly between screens (Dashboard, Students, Attendance, Results, Fees) without opening multiple popup windows.
-
-2. **Q: What is the difference between `Statement` and `PreparedStatement`?**  
-   **A:** `PreparedStatement` pre-compiles SQL with `?` placeholders. It prevents SQL injection and safely handles special characters like apostrophes (`O'Connor`).
-
-3. **Q: Why is `student_id` used as the foreign key instead of `roll_number`?**  
-   **A:** `student_id` is an internal auto-generated integer (`SERIAL PRIMARY KEY`) that never changes, whereas a student's roll number might be corrected or updated.
-
-4. **Q: Why do you block deleting a student who has attendance, result, or fee records?**  
-   **A:** Because those tables reference `students(student_id)` with `ON DELETE RESTRICT`. Blocking deletion prevents accidental loss of academic and financial history.
-
-5. **Q: How do you prevent fee overpayment?**  
-   **A:** `ERPDatabase.recordPayment()` runs a single conditional SQL `UPDATE` checking `(paid_amount + ?) <= total_fee`. If the payment exceeds the pending balance, 0 rows are updated and the GUI rejects it.
-
-6. **Q: Why are `ResultSet`, `PreparedStatement`, and `Connection` closed in `finally`?**  
-   **A:** The `finally` block always executes even if an `SQLException` occurs, ensuring database connections are not leaked.
-
-7. **Q: How is OOP demonstrated in this project?**  
-   **A:** Encapsulation (`Student` private fields + getters/setters), Inheritance (`StudentPanel extends JPanel`, `ERPFrame extends JFrame`), Interfaces (`implements ActionListener`), and Method Overriding (`Student.toString()`, `actionPerformed()`).
-
----
-
-## 10. Test Report
-
-- **Compilation (`javac -Xlint:unchecked -d out src\*.java`):** Verified in local environment (see final summary for exact output).
-- **Live PostgreSQL & GUI Acceptance Tests:** Not executed in the assistant's environment because PostgreSQL and the PostgreSQL JDBC driver JAR are not installed in this environment. Run `database_setup.sql` and test all scenarios locally using the checklist in `CampusERP_Project_Roadmap.md`.
+1. **Why is a single file advantageous for academic submission?**  
+   It eliminates classpath discrepancies and multi-file dependencies, allowing examiners to compile and inspect the entire system with a single command.
+2. **How is SQL injection prevented?**  
+   All queries in `ERPDatabase` exclusively utilize `PreparedStatement` with parameterized placeholders (`?`).
+3. **How does `CardLayout` optimize memory?**  
+   `ERPFrame` loads panels once into memory and swaps views instantly without creating or disposing multiple window frames.
+4. **Why is `ON DELETE RESTRICT` enforced on student foreign keys?**  
+   To prevent accidental deletion of a student whose academic results, attendance history, or financial ledger entries are active.

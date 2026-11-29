@@ -1,31 +1,21 @@
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
-import java.awt.Component;
-import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.GridLayout;
-import java.awt.Insets;
-import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
-import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -42,7 +32,6 @@ import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
 import javax.swing.border.Border;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
@@ -51,57 +40,46 @@ import javax.swing.event.ListSelectionListener;
  * =============================================================================
  * CampusERP — Mini College ERP System (Unified Single-File Edition)
  * =============================================================================
- * An educational desktop College ERP application built with Java Swing, JDBC,
- * and PostgreSQL. Aligned with the OOPS using Java (CS2001) syllabus.
- *
- * Concepts Demonstrated:
- * - Module 1: OOP Basics (Classes, Objects, Constructors, Encapsulation)
- * - Module 2: Inheritance (JPanel, JFrame), Interfaces (ActionListener, etc.)
- * - Module 3: Exception Handling (try-catch-finally, SQLException)
- * - Module 4: Collections Framework (ArrayList, StringBuilder)
- * - Module 5: Swing GUI (Layouts, Event Dispatch Thread) & JDBC (PreparedStatement)
+ * A beginner-friendly, educational desktop College ERP application built using
+ * Java, Java Swing, JDBC, and PostgreSQL, aligned with the OOPS using Java
+ * (CS2001) third semester syllabus.
  * =============================================================================
  */
 public class CampusERP {
 
     public static void main(String[] args) {
-        // Enable system font anti-aliasing
-        System.setProperty("awt.useSystemAAFontSettings", "on");
-        System.setProperty("swing.aatext", "true");
-
-        try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-        } catch (Exception ignored) {
-            // Fallback to default Swing Look & Feel
-        }
-
-        SwingUtilities.invokeLater(new Runnable() {
-            public void run() {
-                ERPFrame frame = new ERPFrame();
-                frame.setVisible(true);
-            }
-        });
+        SwingUtilities.invokeLater(new Main());
     }
 }
 
 /**
- * Secondary entry-point alias to maintain compatibility with legacy commands.
+ * Application entry point for CampusERP.
+ * Implements Runnable so the GUI is launched cleanly on the Swing
+ * Event Dispatch Thread without using anonymous classes or lambdas.
  */
-class Main {
+class Main implements Runnable {
+
+    public void run() {
+        ERPFrame frame = new ERPFrame();
+        frame.setVisible(true);
+    }
+
     public static void main(String[] args) {
-        CampusERP.main(args);
+        SwingUtilities.invokeLater(new Main());
     }
 }
 
 // =============================================================================
-// SECTION 1: MODEL LAYER (Student Entity)
+// Student Model
 // =============================================================================
 
 /**
- * Model class representing a Student record.
- * Demonstrates encapsulation with private fields, getters/setters, and toString().
+ * Model class representing a Student record in CampusERP.
+ * Demonstrates encapsulation using private fields, constructors,
+ * getters/setters, and toString() method overriding.
  */
 class Student {
+
     private int studentId;
     private String rollNumber;
     private String name;
@@ -159,50 +137,63 @@ class Student {
         this.semester = semester;
     }
 
-    @Override
     public String toString() {
         return rollNumber + " - " + name + " (" + department + ", Sem " + semester + ")";
     }
 }
 
 // =============================================================================
-// SECTION 2: DATABASE CONNECTION LAYER
+// Database Connection Layer
 // =============================================================================
 
 /**
- * Centralized PostgreSQL JDBC connection manager.
+ * Manages the PostgreSQL JDBC connection for CampusERP.
+ * Keeps database connection settings in one place so other classes
+ * can obtain a Connection without duplicating URL or credential logic.
  */
 class DatabaseConnection {
+
     private static String host = "localhost";
     private static String port = "5432";
     private static String databaseName = "campus_erp";
+
     private static String username = "postgres";
-    private static String password = "Atulx8@69";
+    private static String password = "YOUR_DB_PASSWORD";
 
     public static void configure(String dbHost, String dbPort, String dbName, String dbUser, String dbPassword) {
-        if (dbHost != null && !dbHost.trim().isEmpty()) host = dbHost.trim();
-        if (dbPort != null && !dbPort.trim().isEmpty()) port = dbPort.trim();
-        if (dbName != null && !dbName.trim().isEmpty()) databaseName = dbName.trim();
-        if (dbUser != null && !dbUser.trim().isEmpty()) username = dbUser.trim();
-        if (dbPassword != null) password = dbPassword;
+        if (dbHost != null && !dbHost.trim().isEmpty()) {
+            host = dbHost.trim();
+        }
+        if (dbPort != null && !dbPort.trim().isEmpty()) {
+            port = dbPort.trim();
+        }
+        if (dbName != null && !dbName.trim().isEmpty()) {
+            databaseName = dbName.trim();
+        }
+        if (dbUser != null && !dbUser.trim().isEmpty()) {
+            username = dbUser.trim();
+        }
+        if (dbPassword != null) {
+            password = dbPassword;
+        }
     }
 
     public static void setCredentials(String dbUser, String dbPassword) {
-        if (dbUser != null && !dbUser.trim().isEmpty()) username = dbUser.trim();
-        if (dbPassword != null) password = dbPassword;
+        if (dbUser != null && !dbUser.trim().isEmpty()) {
+            username = dbUser.trim();
+        }
+        if (dbPassword != null) {
+            password = dbPassword;
+        }
     }
 
     public static String getJdbcUrl() {
         return "jdbc:postgresql://" + host + ":" + port + "/" + databaseName;
     }
 
-    public static String getHost() { return host; }
-    public static String getPort() { return port; }
-    public static String getDatabaseName() { return databaseName; }
-    public static String getUsername() { return username; }
-
     public static Connection connect() throws SQLException {
-        return DriverManager.getConnection(getJdbcUrl(), username, password);
+        String url = getJdbcUrl();
+        return DriverManager.getConnection(url, username, password);
     }
 
     public static void closeConnection(Connection conn) {
@@ -217,23 +208,33 @@ class DatabaseConnection {
 }
 
 // =============================================================================
-// SECTION 3: DATA ACCESS LAYER (ERPDatabase)
+// Database Operations Layer (ERPDatabase)
 // =============================================================================
 
 /**
- * Handles all parameterized PostgreSQL JDBC operations for CampusERP.
+ * Handles all PostgreSQL JDBC operations for CampusERP.
+ * Keeps SQL queries separate from Swing GUI classes.
+ * Uses PreparedStatement, ResultSet, ArrayList, and try-catch-finally.
  */
 class ERPDatabase {
 
     private void closeResultSet(ResultSet rs) {
         if (rs != null) {
-            try { rs.close(); } catch (SQLException ignored) {}
+            try {
+                rs.close();
+            } catch (SQLException e) {
+                // Ignore close error
+            }
         }
     }
 
     private void closeStatement(PreparedStatement ps) {
         if (ps != null) {
-            try { ps.close(); } catch (SQLException ignored) {}
+            try {
+                ps.close();
+            } catch (SQLException e) {
+                // Ignore close error
+            }
         }
     }
 
@@ -247,8 +248,7 @@ class ERPDatabase {
         }
     }
 
-    // --- Dashboard Aggregates ---
-
+    // Dashboard Queries
     public int getTotalStudents() throws SQLException {
         String sql = "SELECT COUNT(*) FROM students";
         Connection conn = null;
@@ -258,7 +258,10 @@ class ERPDatabase {
             conn = DatabaseConnection.connect();
             ps = conn.prepareStatement(sql);
             rs = ps.executeQuery();
-            return rs.next() ? rs.getInt(1) : 0;
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+            return 0;
         } finally {
             closeResultSet(rs);
             closeStatement(ps);
@@ -278,9 +281,11 @@ class ERPDatabase {
             if (rs.next()) {
                 int total = rs.getInt(1);
                 int present = rs.getInt(2);
-                if (total == 0) return "N/A";
+                if (total == 0) {
+                    return "N/A";
+                }
                 double pct = (present * 100.0) / total;
-                return String.format("%.1f%%", pct);
+                return String.format("%.2f%%", pct);
             }
             return "N/A";
         } finally {
@@ -299,7 +304,10 @@ class ERPDatabase {
             conn = DatabaseConnection.connect();
             ps = conn.prepareStatement(sql);
             rs = ps.executeQuery();
-            return rs.next() ? rs.getInt(1) : 0;
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+            return 0;
         } finally {
             closeResultSet(rs);
             closeStatement(ps);
@@ -316,7 +324,10 @@ class ERPDatabase {
             conn = DatabaseConnection.connect();
             ps = conn.prepareStatement(sql);
             rs = ps.executeQuery();
-            return rs.next() ? rs.getInt(1) : 0;
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+            return 0;
         } finally {
             closeResultSet(rs);
             closeStatement(ps);
@@ -324,8 +335,7 @@ class ERPDatabase {
         }
     }
 
-    // --- Student Operations ---
-
+    // Student Queries
     public ArrayList<Student> getAllStudents() throws SQLException {
         String sql = "SELECT student_id, roll_number, name, department, semester FROM students ORDER BY student_id ASC";
         Connection conn = null;
@@ -337,13 +347,14 @@ class ERPDatabase {
             ps = conn.prepareStatement(sql);
             rs = ps.executeQuery();
             while (rs.next()) {
-                list.add(new Student(
+                Student s = new Student(
                     rs.getInt("student_id"),
                     rs.getString("roll_number"),
                     rs.getString("name"),
                     rs.getString("department"),
                     rs.getInt("semester")
-                ));
+                );
+                list.add(s);
             }
             return list;
         } finally {
@@ -355,7 +366,7 @@ class ERPDatabase {
 
     public ArrayList<Student> searchStudents(String keyword) throws SQLException {
         String sql = "SELECT student_id, roll_number, name, department, semester FROM students " +
-                     "WHERE LOWER(roll_number) LIKE LOWER(?) OR LOWER(name) LIKE LOWER(?) OR LOWER(department) LIKE LOWER(?) " +
+                     "WHERE LOWER(roll_number) LIKE LOWER(?) OR LOWER(name) LIKE LOWER(?) " +
                      "ORDER BY student_id ASC";
         Connection conn = null;
         PreparedStatement ps = null;
@@ -367,16 +378,16 @@ class ERPDatabase {
             String pattern = "%" + (keyword == null ? "" : keyword.trim()) + "%";
             ps.setString(1, pattern);
             ps.setString(2, pattern);
-            ps.setString(3, pattern);
             rs = ps.executeQuery();
             while (rs.next()) {
-                list.add(new Student(
+                Student s = new Student(
                     rs.getInt("student_id"),
                     rs.getString("roll_number"),
                     rs.getString("name"),
                     rs.getString("department"),
                     rs.getInt("semester")
-                ));
+                );
+                list.add(s);
             }
             return list;
         } finally {
@@ -416,7 +427,8 @@ class ERPDatabase {
             ps.setString(3, student.getDepartment().trim());
             ps.setInt(4, student.getSemester());
             ps.setInt(5, student.getStudentId());
-            return ps.executeUpdate() > 0;
+            int rows = ps.executeUpdate();
+            return rows > 0;
         } finally {
             closeStatement(ps);
             DatabaseConnection.closeConnection(conn);
@@ -435,7 +447,9 @@ class ERPDatabase {
                 ps = conn.prepareStatement(sql);
                 ps.setInt(1, studentId);
                 rs = ps.executeQuery();
-                if (rs.next()) return true;
+                if (rs.next()) {
+                    return true;
+                }
                 closeResultSet(rs);
                 closeStatement(ps);
             }
@@ -455,15 +469,15 @@ class ERPDatabase {
             conn = DatabaseConnection.connect();
             ps = conn.prepareStatement(sql);
             ps.setInt(1, studentId);
-            return ps.executeUpdate() > 0;
+            int rows = ps.executeUpdate();
+            return rows > 0;
         } finally {
             closeStatement(ps);
             DatabaseConnection.closeConnection(conn);
         }
     }
 
-    // --- Attendance Operations ---
-
+    // Attendance Queries
     public void markAttendance(int studentId, Date attendanceDate, String status) throws SQLException {
         String sql = "INSERT INTO attendance (student_id, attendance_date, status) VALUES (?, ?, ?)";
         Connection conn = null;
@@ -491,7 +505,8 @@ class ERPDatabase {
             ps.setString(1, status);
             ps.setInt(2, studentId);
             ps.setDate(3, attendanceDate);
-            return ps.executeUpdate() > 0;
+            int rows = ps.executeUpdate();
+            return rows > 0;
         } finally {
             closeStatement(ps);
             DatabaseConnection.closeConnection(conn);
@@ -503,16 +518,18 @@ class ERPDatabase {
         Connection conn = null;
         PreparedStatement ps = null;
         ResultSet rs = null;
-        ArrayList<String> list = new ArrayList<String>();
+        ArrayList<String> history = new ArrayList<String>();
         try {
             conn = DatabaseConnection.connect();
             ps = conn.prepareStatement(sql);
             ps.setInt(1, studentId);
             rs = ps.executeQuery();
             while (rs.next()) {
-                list.add(rs.getDate("attendance_date") + " : " + rs.getString("status"));
+                Date d = rs.getDate("attendance_date");
+                String st = rs.getString("status");
+                history.add(d.toString() + " : " + st);
             }
-            return list;
+            return history;
         } finally {
             closeResultSet(rs);
             closeStatement(ps);
@@ -521,7 +538,8 @@ class ERPDatabase {
     }
 
     public String getStudentAttendancePercentage(int studentId) throws SQLException {
-        String sql = "SELECT COUNT(*), COALESCE(SUM(CASE WHEN status = 'Present' THEN 1 ELSE 0 END), 0) FROM attendance WHERE student_id = ?";
+        String sql = "SELECT COUNT(*), COALESCE(SUM(CASE WHEN status = 'Present' THEN 1 ELSE 0 END), 0) " +
+                     "FROM attendance WHERE student_id = ?";
         Connection conn = null;
         PreparedStatement ps = null;
         ResultSet rs = null;
@@ -533,11 +551,13 @@ class ERPDatabase {
             if (rs.next()) {
                 int total = rs.getInt(1);
                 int present = rs.getInt(2);
-                if (total == 0) return "No attendance records recorded yet.";
+                if (total == 0) {
+                    return "No attendance marked yet.";
+                }
                 double pct = (present * 100.0) / total;
-                return String.format("%.1f%% (%d of %d days present)", pct, present, total);
+                return String.format("%.2f%% (%d of %d days present)", pct, present, total);
             }
-            return "No attendance records recorded yet.";
+            return "No attendance marked yet.";
         } finally {
             closeResultSet(rs);
             closeStatement(ps);
@@ -545,8 +565,7 @@ class ERPDatabase {
         }
     }
 
-    // --- Results & Exam Operations ---
-
+    // Results Queries
     public void addResult(int studentId, int semester, String subject, int marks) throws SQLException {
         String sql = "INSERT INTO results (student_id, semester, subject, marks) VALUES (?, ?, ?, ?)";
         Connection conn = null;
@@ -576,7 +595,8 @@ class ERPDatabase {
             ps.setInt(2, studentId);
             ps.setInt(3, semester);
             ps.setString(4, subject.trim());
-            return ps.executeUpdate() > 0;
+            int rows = ps.executeUpdate();
+            return rows > 0;
         } finally {
             closeStatement(ps);
             DatabaseConnection.closeConnection(conn);
@@ -596,12 +616,12 @@ class ERPDatabase {
             rs = ps.executeQuery();
 
             StringBuilder sb = new StringBuilder();
-            sb.append(String.format("%-32s %-12s %-10s %-10s\n", "SUBJECT NAME", "MARKS", "GRADE", "STATUS"));
-            sb.append("----------------------------------------------------------------------\n");
+            sb.append(String.format("%-30s %-8s %-8s %-8s\n", "Subject", "Marks", "Grade", "Status"));
+            sb.append("----------------------------------------------------------\n");
 
             int count = 0;
             int total = 0;
-            boolean failedAny = false;
+            boolean hasFail = false;
 
             while (rs.next()) {
                 count++;
@@ -610,19 +630,22 @@ class ERPDatabase {
                 total += m;
                 String grade = calculateGrade(m);
                 String status = (m >= 40) ? "PASS" : "FAIL";
-                if (m < 40) failedAny = true;
-                sb.append(String.format("%-32s %-12d %-10s %-10s\n", sub, m, grade, status));
+                if (m < 40) {
+                    hasFail = true;
+                }
+                sb.append(String.format("%-30s %-8d %-8s %-8s\n", sub, m, grade, status));
             }
 
             if (count == 0) {
-                return "No exam marks recorded for Semester " + semester + ".";
+                return "No marks found for semester " + semester + ".";
             }
 
             double avg = (double) total / count;
-            sb.append("----------------------------------------------------------------------\n");
-            sb.append(String.format("Total Marks: %d / %d   |   Average: %.2f%%   |   Overall Grade: %s\n",
-                    total, (count * 100), avg, calculateGrade(avg)));
-            sb.append(String.format("Academic Result: %s\n", (failedAny ? "FAILED (Backlog Present)" : "PASSED WITH DISTINCTION")));
+            sb.append("----------------------------------------------------------\n");
+            sb.append(String.format("Total Marks: %d / %d\n", total, (count * 100)));
+            sb.append(String.format("Average:     %.2f%%\n", avg));
+            sb.append(String.format("Final Grade: %s\n", calculateGrade(avg)));
+            sb.append(String.format("Status:      %s\n", (hasFail ? "FAILED (Backlog in subject)" : "PASSED")));
             return sb.toString();
         } finally {
             closeResultSet(rs);
@@ -640,14 +663,13 @@ class ERPDatabase {
         return "F";
     }
 
-    // --- Fee Operations ---
-
+    // Fee Queries
     public String setTotalFee(int studentId, int semester, int totalFee) throws SQLException {
         int[] existing = getFeeDetails(studentId, semester);
         if (existing != null) {
             int currentPaid = existing[1];
             if (totalFee < currentPaid) {
-                return "INVALID: New total fee (Rs. " + totalFee + ") cannot be less than already paid amount (Rs. " + currentPaid + ").";
+                return "FAIL: New total fee (Rs. " + totalFee + ") cannot be less than already paid amount (Rs. " + currentPaid + ").";
             }
             String updateSql = "UPDATE fees SET total_fee = ? WHERE student_id = ? AND semester = ?";
             Connection conn = null;
@@ -659,7 +681,7 @@ class ERPDatabase {
                 ps.setInt(2, studentId);
                 ps.setInt(3, semester);
                 ps.executeUpdate();
-                return "SUCCESS: Semester " + semester + " total fee updated to Rs. " + totalFee;
+                return "SUCCESS: Semester " + semester + " total fee updated to Rs. " + totalFee + ".";
             } finally {
                 closeStatement(ps);
                 DatabaseConnection.closeConnection(conn);
@@ -675,7 +697,7 @@ class ERPDatabase {
                 ps.setInt(2, semester);
                 ps.setInt(3, totalFee);
                 ps.executeUpdate();
-                return "SUCCESS: Semester " + semester + " fee initialized at Rs. " + totalFee;
+                return "SUCCESS: Semester " + semester + " total fee set to Rs. " + totalFee + ".";
             } finally {
                 closeStatement(ps);
                 DatabaseConnection.closeConnection(conn);
@@ -684,7 +706,8 @@ class ERPDatabase {
     }
 
     public boolean recordPayment(int studentId, int semester, int paymentAmount) throws SQLException {
-        String sql = "UPDATE fees SET paid_amount = paid_amount + ? WHERE student_id = ? AND semester = ? AND (paid_amount + ?) <= total_fee";
+        String sql = "UPDATE fees SET paid_amount = paid_amount + ? " +
+                     "WHERE student_id = ? AND semester = ? AND (paid_amount + ?) <= total_fee";
         Connection conn = null;
         PreparedStatement ps = null;
         try {
@@ -694,7 +717,8 @@ class ERPDatabase {
             ps.setInt(2, studentId);
             ps.setInt(3, semester);
             ps.setInt(4, paymentAmount);
-            return ps.executeUpdate() > 0;
+            int rows = ps.executeUpdate();
+            return rows > 0;
         } finally {
             closeStatement(ps);
             DatabaseConnection.closeConnection(conn);
@@ -725,167 +749,95 @@ class ERPDatabase {
 }
 
 // =============================================================================
-// SECTION 4: MODERN UI THEME & COMPONENT STYLING
+// Original UI Theme & Styling
 // =============================================================================
 
 /**
- * Modern design system providing cohesive colors, typography, and styled widgets.
+ * Shared colors, fonts, and simple Swing component styling helpers
+ * so all screens in CampusERP maintain a clean, consistent look.
  */
 class UITheme {
-    // Elegant Slate & Indigo Palette
-    public static final Color SIDEBAR_BG      = new Color(15, 23, 42);      // Slate 900
-    public static final Color SIDEBAR_HOVER   = new Color(30, 41, 59);      // Slate 800
-    public static final Color SIDEBAR_ACTIVE  = new Color(37, 99, 235);     // Royal Blue
-    public static final Color HEADER_BG       = new Color(15, 23, 42);      // Slate 900
-    public static final Color CONTENT_BG      = new Color(248, 250, 252);   // Slate 50
-    public static final Color CARD_BG         = Color.WHITE;
-    public static final Color BORDER_COLOR    = new Color(226, 232, 240);   // Slate 200
 
-    public static final Color PRIMARY         = new Color(37, 99, 235);     // Blue 600
-    public static final Color PRIMARY_DARK    = new Color(29, 78, 216);     // Blue 700
-    public static final Color SECONDARY       = new Color(100, 116, 139);   // Slate 500
-    public static final Color SUCCESS         = new Color(16, 185, 129);    // Emerald 500
-    public static final Color DANGER          = new Color(239, 68, 68);     // Rose 500
-    public static final Color WARNING         = new Color(245, 158, 11);    // Amber 500
-    public static final Color TEAL            = new Color(13, 148, 136);    // Teal 600
+    // Color palette: dark navy sidebar, light grey content, simple blue buttons
+    public static final Color SIDEBAR_NAVY = new Color(24, 38, 66);
+    public static final Color SIDEBAR_ACTIVE = new Color(37, 99, 235);
+    public static final Color HEADER_NAVY = new Color(18, 30, 54);
+    public static final Color CONTENT_BG = new Color(244, 246, 249);
+    public static final Color CARD_BG = Color.WHITE;
+    public static final Color BORDER_GREY = new Color(215, 220, 228);
 
-    public static final Color TEXT_MAIN       = new Color(15, 23, 42);      // Slate 900
-    public static final Color TEXT_MUTED      = new Color(100, 116, 139);   // Slate 500
-    public static final Color TEXT_LIGHT      = new Color(241, 245, 249);   // Slate 100
+    public static final Color PRIMARY_BLUE = new Color(37, 99, 235);
+    public static final Color SECONDARY_GREY = new Color(100, 116, 139);
+    public static final Color DANGER_RED = new Color(200, 50, 50);
+    public static final Color SUCCESS_GREEN = new Color(22, 130, 70);
 
-    // Typography
-    public static final Font FONT_TITLE       = new Font("Segoe UI", Font.BOLD, 22);
-    public static final Font FONT_SECTION     = new Font("Segoe UI", Font.BOLD, 16);
-    public static final Font FONT_BOLD        = new Font("Segoe UI", Font.BOLD, 13);
-    public static final Font FONT_REGULAR     = new Font("Segoe UI", Font.PLAIN, 13);
-    public static final Font FONT_SMALL       = new Font("Segoe UI", Font.PLAIN, 11);
-    public static final Font FONT_STAT_NUM    = new Font("Segoe UI", Font.BOLD, 26);
-    public static final Font FONT_MONO        = new Font("Consolas", Font.PLAIN, 13);
+    public static final Color TEXT_DARK = new Color(30, 41, 59);
+    public static final Color TEXT_MUTED = new Color(100, 116, 139);
+
+    // Fonts
+    public static final Font TITLE_FONT = new Font("SansSerif", Font.BOLD, 20);
+    public static final Font SUBTITLE_FONT = new Font("SansSerif", Font.BOLD, 15);
+    public static final Font LABEL_FONT = new Font("SansSerif", Font.PLAIN, 13);
+    public static final Font BOLD_FONT = new Font("SansSerif", Font.BOLD, 13);
+    public static final Font STAT_VALUE_FONT = new Font("SansSerif", Font.BOLD, 24);
+    public static final Font MONO_FONT = new Font("Monospaced", Font.PLAIN, 13);
 
     public static Border createCardBorder() {
-        Border line = BorderFactory.createLineBorder(BORDER_COLOR, 1, true);
-        Border pad = BorderFactory.createEmptyBorder(16, 18, 16, 18);
-        return BorderFactory.createCompoundBorder(line, pad);
+        Border line = BorderFactory.createLineBorder(BORDER_GREY, 1);
+        Border padding = BorderFactory.createEmptyBorder(14, 16, 14, 16);
+        return BorderFactory.createCompoundBorder(line, padding);
     }
 
-    public static JPanel createCard() {
-        JPanel card = new JPanel();
-        card.setBackground(CARD_BG);
-        card.setBorder(createCardBorder());
-        return card;
+    public static JButton createButton(String text, Color bgColor) {
+        JButton button = new JButton(text);
+        button.setFont(BOLD_FONT);
+        button.setBackground(bgColor);
+        button.setForeground(Color.WHITE);
+        button.setFocusPainted(false);
+        button.setOpaque(true);
+        button.setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
+        return button;
     }
 
-    public static JButton createButton(String text, final Color bgColor) {
-        final JButton btn = new JButton(text) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                if (getModel().isPressed()) {
-                    g2.setColor(bgColor.darker());
-                } else if (getModel().isRollover()) {
-                    g2.setColor(new Color(
-                        Math.min(255, bgColor.getRed() + 20),
-                        Math.min(255, bgColor.getGreen() + 20),
-                        Math.min(255, bgColor.getBlue() + 20)
-                    ));
-                } else {
-                    g2.setColor(bgColor);
-                }
-                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
-                g2.dispose();
-                super.paintComponent(g);
-            }
-        };
-        btn.setFont(FONT_BOLD);
-        btn.setForeground(Color.WHITE);
-        btn.setFocusPainted(false);
-        btn.setContentAreaFilled(false);
-        btn.setOpaque(false);
-        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btn.setBorder(BorderFactory.createEmptyBorder(9, 18, 9, 18));
-        return btn;
-    }
-
-    public static JButton createNavButton(String text) {
-        final JButton btn = new JButton(text);
-        btn.setFont(FONT_BOLD);
-        btn.setForeground(new Color(226, 232, 240));
-        btn.setBackground(SIDEBAR_BG);
-        btn.setHorizontalAlignment(SwingConstants.LEFT);
-        btn.setFocusPainted(false);
-        btn.setOpaque(true);
-        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btn.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createMatteBorder(0, 4, 0, 0, SIDEBAR_BG),
-            BorderFactory.createEmptyBorder(12, 16, 12, 16)
-        ));
-        return btn;
-    }
-
-    public static void setNavButtonActive(JButton btn, boolean active) {
-        if (active) {
-            btn.setBackground(SIDEBAR_HOVER);
-            btn.setForeground(Color.WHITE);
-            btn.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 4, 0, 0, SIDEBAR_ACTIVE),
-                BorderFactory.createEmptyBorder(12, 16, 12, 16)
-            ));
-        } else {
-            btn.setBackground(SIDEBAR_BG);
-            btn.setForeground(new Color(203, 213, 225));
-            btn.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 4, 0, 0, SIDEBAR_BG),
-                BorderFactory.createEmptyBorder(12, 16, 12, 16)
-            ));
-        }
-    }
-
-    public static JTextField createTextField() {
-        JTextField tf = new JTextField();
-        tf.setFont(FONT_REGULAR);
-        tf.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(BORDER_COLOR, 1, true),
-            BorderFactory.createEmptyBorder(6, 10, 6, 10)
-        ));
-        return tf;
-    }
-
-    public static JPasswordField createPasswordField() {
-        JPasswordField pf = new JPasswordField();
-        pf.setFont(FONT_REGULAR);
-        pf.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(BORDER_COLOR, 1, true),
-            BorderFactory.createEmptyBorder(6, 10, 6, 10)
-        ));
-        return pf;
+    public static JButton createSidebarButton(String text) {
+        JButton button = new JButton(text);
+        button.setFont(BOLD_FONT);
+        button.setBackground(SIDEBAR_NAVY);
+        button.setForeground(Color.WHITE);
+        button.setFocusPainted(false);
+        button.setOpaque(true);
+        button.setBorder(BorderFactory.createEmptyBorder(12, 18, 12, 18));
+        return button;
     }
 
     public static JLabel createHeading(String text) {
         JLabel label = new JLabel(text);
-        label.setFont(FONT_TITLE);
-        label.setForeground(TEXT_MAIN);
+        label.setFont(TITLE_FONT);
+        label.setForeground(TEXT_DARK);
         return label;
     }
 }
 
 // =============================================================================
-// SECTION 5: APPLICATION SHELL (ERPFrame)
+// Original ERPFrame (Main Shell)
 // =============================================================================
 
 class ERPFrame extends JFrame implements ActionListener {
-    public static final String SCREEN_DASHBOARD  = "DASHBOARD";
-    public static final String SCREEN_STUDENTS   = "STUDENTS";
+
+    public static final String SCREEN_DASHBOARD = "DASHBOARD";
+    public static final String SCREEN_STUDENTS = "STUDENTS";
     public static final String SCREEN_ATTENDANCE = "ATTENDANCE";
-    public static final String SCREEN_RESULTS    = "RESULTS";
-    public static final String SCREEN_FEES       = "FEES";
+    public static final String SCREEN_RESULTS = "RESULTS";
+    public static final String SCREEN_FEES = "FEES";
 
     private static final String VIEW_LOGIN = "VIEW_LOGIN";
-    private static final String VIEW_MAIN  = "VIEW_MAIN";
+    private static final String VIEW_MAIN = "VIEW_MAIN";
 
     private ERPDatabase db;
+
     private CardLayout rootLayout;
     private JPanel rootPanel;
+
     private CardLayout contentLayout;
     private JPanel contentPanel;
 
@@ -902,7 +854,6 @@ class ERPFrame extends JFrame implements ActionListener {
     private JButton btnNavResults;
     private JButton btnNavFees;
     private JButton btnNavLogout;
-    private JLabel lblHeaderScreen;
 
     public ERPFrame() {
         db = new ERPDatabase();
@@ -910,10 +861,10 @@ class ERPFrame extends JFrame implements ActionListener {
     }
 
     private void initFrame() {
-        setTitle("CampusERP — Mini College ERP System");
+        setTitle("CampusERP - Mini College ERP System");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1140, 720);
-        setMinimumSize(new Dimension(960, 620));
+        setSize(1080, 680);
+        setMinimumSize(new Dimension(920, 600));
         setLocationRelativeTo(null);
 
         rootLayout = new CardLayout();
@@ -926,56 +877,38 @@ class ERPFrame extends JFrame implements ActionListener {
         // 2. Main Administration Shell
         JPanel mainShell = new JPanel(new BorderLayout());
 
-        // Modern Header
+        // Top Header Bar
         JPanel headerBar = new JPanel(new BorderLayout());
-        headerBar.setBackground(UITheme.HEADER_BG);
-        headerBar.setBorder(BorderFactory.createEmptyBorder(12, 24, 12, 24));
+        headerBar.setBackground(UITheme.HEADER_NAVY);
+        headerBar.setBorder(BorderFactory.createEmptyBorder(12, 20, 12, 20));
 
-        lblHeaderScreen = new JLabel("CampusERP  |  Academic Management Suite");
-        lblHeaderScreen.setFont(UITheme.FONT_SECTION);
-        lblHeaderScreen.setForeground(Color.WHITE);
+        JLabel lblBrand = new JLabel("CampusERP  |  College Administration");
+        lblBrand.setFont(UITheme.TITLE_FONT);
+        lblBrand.setForeground(Color.WHITE);
 
-        JLabel lblDbStatus = new JLabel("●  PostgreSQL (port 5432)  |  Administrator");
-        lblDbStatus.setFont(UITheme.FONT_SMALL);
-        lblDbStatus.setForeground(new Color(52, 211, 153)); // Soft green
+        JLabel lblRole = new JLabel("Logged in as: Administrator (Demo)");
+        lblRole.setFont(UITheme.LABEL_FONT);
+        lblRole.setForeground(new Color(200, 214, 235));
 
-        headerBar.add(lblHeaderScreen, BorderLayout.WEST);
-        headerBar.add(lblDbStatus, BorderLayout.EAST);
+        headerBar.add(lblBrand, BorderLayout.WEST);
+        headerBar.add(lblRole, BorderLayout.EAST);
         mainShell.add(headerBar, BorderLayout.NORTH);
 
-        // Modern Sleek Sidebar
-        JPanel sidebar = new JPanel(new BorderLayout());
-        sidebar.setBackground(UITheme.SIDEBAR_BG);
-        sidebar.setPreferredSize(new Dimension(220, 0));
-        sidebar.setBorder(BorderFactory.createEmptyBorder(16, 10, 16, 10));
+        // Left Dark Navy Sidebar
+        JPanel sidebarWrapper = new JPanel(new BorderLayout());
+        sidebarWrapper.setBackground(UITheme.SIDEBAR_NAVY);
+        sidebarWrapper.setPreferredSize(new Dimension(200, 0));
+        sidebarWrapper.setBorder(BorderFactory.createEmptyBorder(16, 10, 16, 10));
 
-        // Brand Banner in Sidebar
-        JPanel brandBox = new JPanel(new GridLayout(2, 1, 2, 2));
-        brandBox.setBackground(UITheme.SIDEBAR_BG);
-        brandBox.setBorder(BorderFactory.createEmptyBorder(0, 12, 16, 12));
+        JPanel navButtonsPanel = new JPanel(new GridLayout(6, 1, 0, 10));
+        navButtonsPanel.setBackground(UITheme.SIDEBAR_NAVY);
 
-        JLabel lblBrandName = new JLabel("CampusERP");
-        lblBrandName.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        lblBrandName.setForeground(Color.WHITE);
-
-        JLabel lblBrandSub = new JLabel("College ERP System v2.0");
-        lblBrandSub.setFont(UITheme.FONT_SMALL);
-        lblBrandSub.setForeground(UITheme.TEXT_MUTED);
-
-        brandBox.add(lblBrandName);
-        brandBox.add(lblBrandSub);
-        sidebar.add(brandBox, BorderLayout.NORTH);
-
-        // Nav Buttons
-        JPanel navMenu = new JPanel(new GridLayout(6, 1, 0, 6));
-        navMenu.setBackground(UITheme.SIDEBAR_BG);
-
-        btnNavDashboard  = UITheme.createNavButton("  📊   Dashboard");
-        btnNavStudents   = UITheme.createNavButton("  👥   Students");
-        btnNavAttendance = UITheme.createNavButton("  📅   Attendance");
-        btnNavResults    = UITheme.createNavButton("  📝   Examinations");
-        btnNavFees       = UITheme.createNavButton("  💳   Fee Counter");
-        btnNavLogout     = UITheme.createNavButton("  🚪   Sign Out");
+        btnNavDashboard = UITheme.createSidebarButton("Dashboard");
+        btnNavStudents = UITheme.createSidebarButton("Students");
+        btnNavAttendance = UITheme.createSidebarButton("Attendance");
+        btnNavResults = UITheme.createSidebarButton("Results");
+        btnNavFees = UITheme.createSidebarButton("Fees");
+        btnNavLogout = UITheme.createSidebarButton("Logout");
 
         btnNavDashboard.addActionListener(this);
         btnNavStudents.addActionListener(this);
@@ -984,25 +917,25 @@ class ERPFrame extends JFrame implements ActionListener {
         btnNavFees.addActionListener(this);
         btnNavLogout.addActionListener(this);
 
-        navMenu.add(btnNavDashboard);
-        navMenu.add(btnNavStudents);
-        navMenu.add(btnNavAttendance);
-        navMenu.add(btnNavResults);
-        navMenu.add(btnNavFees);
-        navMenu.add(btnNavLogout);
+        navButtonsPanel.add(btnNavDashboard);
+        navButtonsPanel.add(btnNavStudents);
+        navButtonsPanel.add(btnNavAttendance);
+        navButtonsPanel.add(btnNavResults);
+        navButtonsPanel.add(btnNavFees);
+        navButtonsPanel.add(btnNavLogout);
 
-        sidebar.add(navMenu, BorderLayout.CENTER);
-        mainShell.add(sidebar, BorderLayout.WEST);
+        sidebarWrapper.add(navButtonsPanel, BorderLayout.NORTH);
+        mainShell.add(sidebarWrapper, BorderLayout.WEST);
 
-        // Content Area with CardLayout
+        // Center Content Area (CardLayout)
         contentLayout = new CardLayout();
         contentPanel = new JPanel(contentLayout);
 
-        dashboardPanel  = new DashboardPanel(this, db);
-        studentPanel    = new StudentPanel(db);
+        dashboardPanel = new DashboardPanel(this, db);
+        studentPanel = new StudentPanel(db);
         attendancePanel = new AttendancePanel(db);
-        resultPanel     = new ResultPanel(db);
-        feePanel        = new FeePanel(db);
+        resultPanel = new ResultPanel(db);
+        feePanel = new FeePanel(db);
 
         contentPanel.add(dashboardPanel, SCREEN_DASHBOARD);
         contentPanel.add(studentPanel, SCREEN_STUDENTS);
@@ -1023,45 +956,48 @@ class ERPFrame extends JFrame implements ActionListener {
     }
 
     public void showScreen(String screenName) {
-        UITheme.setNavButtonActive(btnNavDashboard, false);
-        UITheme.setNavButtonActive(btnNavStudents, false);
-        UITheme.setNavButtonActive(btnNavAttendance, false);
-        UITheme.setNavButtonActive(btnNavResults, false);
-        UITheme.setNavButtonActive(btnNavFees, false);
-
+        resetSidebarColors();
         if (SCREEN_DASHBOARD.equals(screenName)) {
-            UITheme.setNavButtonActive(btnNavDashboard, true);
-            lblHeaderScreen.setText("CampusERP  |  Administration Dashboard");
+            btnNavDashboard.setBackground(UITheme.SIDEBAR_ACTIVE);
             dashboardPanel.refreshStatistics();
         } else if (SCREEN_STUDENTS.equals(screenName)) {
-            UITheme.setNavButtonActive(btnNavStudents, true);
-            lblHeaderScreen.setText("CampusERP  |  Student Records & Enrollment");
+            btnNavStudents.setBackground(UITheme.SIDEBAR_ACTIVE);
             studentPanel.refreshData();
         } else if (SCREEN_ATTENDANCE.equals(screenName)) {
-            UITheme.setNavButtonActive(btnNavAttendance, true);
-            lblHeaderScreen.setText("CampusERP  |  Daily Attendance Management");
+            btnNavAttendance.setBackground(UITheme.SIDEBAR_ACTIVE);
             attendancePanel.refreshData();
         } else if (SCREEN_RESULTS.equals(screenName)) {
-            UITheme.setNavButtonActive(btnNavResults, true);
-            lblHeaderScreen.setText("CampusERP  |  Examinations & Performance");
+            btnNavResults.setBackground(UITheme.SIDEBAR_ACTIVE);
             resultPanel.refreshData();
         } else if (SCREEN_FEES.equals(screenName)) {
-            UITheme.setNavButtonActive(btnNavFees, true);
-            lblHeaderScreen.setText("CampusERP  |  Accounts & Fee Counter");
+            btnNavFees.setBackground(UITheme.SIDEBAR_ACTIVE);
             feePanel.refreshData();
         }
         contentLayout.show(contentPanel, screenName);
     }
 
-    @Override
+    private void resetSidebarColors() {
+        btnNavDashboard.setBackground(UITheme.SIDEBAR_NAVY);
+        btnNavStudents.setBackground(UITheme.SIDEBAR_NAVY);
+        btnNavAttendance.setBackground(UITheme.SIDEBAR_NAVY);
+        btnNavResults.setBackground(UITheme.SIDEBAR_NAVY);
+        btnNavFees.setBackground(UITheme.SIDEBAR_NAVY);
+        btnNavLogout.setBackground(UITheme.SIDEBAR_NAVY);
+    }
+
     public void actionPerformed(ActionEvent e) {
-        Object s = e.getSource();
-        if (s == btnNavDashboard)  showScreen(SCREEN_DASHBOARD);
-        else if (s == btnNavStudents)   showScreen(SCREEN_STUDENTS);
-        else if (s == btnNavAttendance) showScreen(SCREEN_ATTENDANCE);
-        else if (s == btnNavResults)    showScreen(SCREEN_RESULTS);
-        else if (s == btnNavFees)       showScreen(SCREEN_FEES);
-        else if (s == btnNavLogout) {
+        Object source = e.getSource();
+        if (source == btnNavDashboard) {
+            showScreen(SCREEN_DASHBOARD);
+        } else if (source == btnNavStudents) {
+            showScreen(SCREEN_STUDENTS);
+        } else if (source == btnNavAttendance) {
+            showScreen(SCREEN_ATTENDANCE);
+        } else if (source == btnNavResults) {
+            showScreen(SCREEN_RESULTS);
+        } else if (source == btnNavFees) {
+            showScreen(SCREEN_FEES);
+        } else if (source == btnNavLogout) {
             loginPanel.resetLoginFields();
             rootLayout.show(rootPanel, VIEW_LOGIN);
         }
@@ -1069,10 +1005,11 @@ class ERPFrame extends JFrame implements ActionListener {
 }
 
 // =============================================================================
-// SECTION 6: LOGIN PANEL
+// Original LoginPanel
 // =============================================================================
 
 class LoginPanel extends JPanel implements ActionListener {
+
     private static final String DEMO_USER = "admin";
     private static final String DEMO_PASS = "admin123";
 
@@ -1090,6 +1027,7 @@ class LoginPanel extends JPanel implements ActionListener {
     private JTextField txtDbUser;
     private JPasswordField txtDbPass;
     private JButton btnTestDb;
+
     private JLabel lblStatus;
 
     public LoginPanel(ERPFrame mainFrame, ERPDatabase db) {
@@ -1099,96 +1037,98 @@ class LoginPanel extends JPanel implements ActionListener {
     }
 
     private void initUI() {
-        setLayout(new BorderLayout(20, 20));
+        setLayout(new BorderLayout(16, 16));
         setBackground(UITheme.CONTENT_BG);
         setBorder(BorderFactory.createEmptyBorder(30, 80, 30, 80));
 
-        // Top Banner
+        // Top Title Banner
         JPanel banner = new JPanel(new GridLayout(2, 1, 4, 4));
-        banner.setBackground(UITheme.HEADER_BG);
-        banner.setBorder(BorderFactory.createEmptyBorder(18, 24, 18, 24));
+        banner.setBackground(UITheme.HEADER_NAVY);
+        banner.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
 
-        JLabel lblTitle = new JLabel("CampusERP — College ERP System", SwingConstants.CENTER);
-        lblTitle.setFont(UITheme.FONT_TITLE);
+        JLabel lblTitle = new JLabel("CampusERP - Mini College ERP System", SwingConstants.CENTER);
+        lblTitle.setFont(UITheme.TITLE_FONT);
         lblTitle.setForeground(Color.WHITE);
 
-        JLabel lblSub = new JLabel("Administrator Login & PostgreSQL Session Configuration", SwingConstants.CENTER);
-        lblSub.setFont(UITheme.FONT_REGULAR);
-        lblSub.setForeground(new Color(203, 213, 225));
+        JLabel lblSub = new JLabel("Administrator Login & Local PostgreSQL Connection", SwingConstants.CENTER);
+        lblSub.setFont(UITheme.LABEL_FONT);
+        lblSub.setForeground(new Color(200, 214, 235));
 
         banner.add(lblTitle);
         banner.add(lblSub);
         add(banner, BorderLayout.NORTH);
 
-        // Center Split Cards
-        JPanel centerContainer = new JPanel(new GridLayout(1, 2, 24, 0));
+        // Center Cards Container (Login Card + DB Connection Card)
+        JPanel centerContainer = new JPanel(new GridLayout(1, 2, 20, 0));
         centerContainer.setBackground(UITheme.CONTENT_BG);
 
-        // Card 1: Admin Login
-        JPanel loginCard = UITheme.createCard();
-        loginCard.setLayout(new BorderLayout(12, 16));
+        // 1. Admin Login Card
+        JPanel loginCard = new JPanel(new BorderLayout(10, 12));
+        loginCard.setBackground(UITheme.CARD_BG);
+        loginCard.setBorder(UITheme.createCardBorder());
 
-        JLabel lblLoginHeader = new JLabel("Administrator Authentication");
-        lblLoginHeader.setFont(UITheme.FONT_SECTION);
-        lblLoginHeader.setForeground(UITheme.TEXT_MAIN);
+        JLabel lblLoginHeader = new JLabel("Administrator Login (Demo)");
+        lblLoginHeader.setFont(UITheme.SUBTITLE_FONT);
+        lblLoginHeader.setForeground(UITheme.TEXT_DARK);
         loginCard.add(lblLoginHeader, BorderLayout.NORTH);
 
-        JPanel loginForm = new JPanel(new GridLayout(3, 2, 10, 14));
+        JPanel loginForm = new JPanel(new GridLayout(3, 2, 10, 12));
         loginForm.setBackground(UITheme.CARD_BG);
 
-        txtAdminUser = UITheme.createTextField();
-        txtAdminUser.setText("admin");
-        txtAdminPass = UITheme.createPasswordField();
-        txtAdminPass.setText("admin123");
+        JLabel lblUser = new JLabel("Admin Username:");
+        lblUser.setFont(UITheme.LABEL_FONT);
+        txtAdminUser = new JTextField("admin");
+        txtAdminUser.setFont(UITheme.LABEL_FONT);
 
-        JLabel lblHintT = new JLabel("Demo Account:");
-        lblHintT.setFont(UITheme.FONT_SMALL);
-        lblHintT.setForeground(UITheme.TEXT_MUTED);
+        JLabel lblPass = new JLabel("Admin Password:");
+        lblPass.setFont(UITheme.LABEL_FONT);
+        txtAdminPass = new JPasswordField("admin123");
+        txtAdminPass.setFont(UITheme.LABEL_FONT);
 
-        JLabel lblHintV = new JLabel("admin / admin123");
-        lblHintV.setFont(UITheme.FONT_BOLD);
-        lblHintV.setForeground(UITheme.PRIMARY);
+        JLabel lblHintTitle = new JLabel("Demo Credentials:");
+        lblHintTitle.setFont(UITheme.LABEL_FONT);
+        lblHintTitle.setForeground(UITheme.TEXT_MUTED);
 
-        loginForm.add(new JLabel("Username:"));
+        JLabel lblHintValue = new JLabel("admin / admin123");
+        lblHintValue.setFont(UITheme.BOLD_FONT);
+        lblHintValue.setForeground(UITheme.TEXT_MUTED);
+
+        loginForm.add(lblUser);
         loginForm.add(txtAdminUser);
-        loginForm.add(new JLabel("Password:"));
+        loginForm.add(lblPass);
         loginForm.add(txtAdminPass);
-        loginForm.add(lblHintT);
-        loginForm.add(lblHintV);
+        loginForm.add(lblHintTitle);
+        loginForm.add(lblHintValue);
         loginCard.add(loginForm, BorderLayout.CENTER);
 
         JPanel loginButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         loginButtons.setBackground(UITheme.CARD_BG);
-        btnClear = UITheme.createButton("Clear", UITheme.SECONDARY);
-        btnLogin = UITheme.createButton("Sign In  ➔", UITheme.PRIMARY);
+        btnClear = UITheme.createButton("Clear", UITheme.SECONDARY_GREY);
+        btnLogin = UITheme.createButton("Login", UITheme.PRIMARY_BLUE);
         btnClear.addActionListener(this);
         btnLogin.addActionListener(this);
         loginButtons.add(btnClear);
         loginButtons.add(btnLogin);
         loginCard.add(loginButtons, BorderLayout.SOUTH);
 
-        // Card 2: Database Configuration
-        JPanel dbCard = UITheme.createCard();
-        dbCard.setLayout(new BorderLayout(12, 14));
+        // 2. PostgreSQL Connection Settings Card
+        JPanel dbCard = new JPanel(new BorderLayout(10, 12));
+        dbCard.setBackground(UITheme.CARD_BG);
+        dbCard.setBorder(UITheme.createCardBorder());
 
         JLabel lblDbHeader = new JLabel("PostgreSQL Session Settings");
-        lblDbHeader.setFont(UITheme.FONT_SECTION);
-        lblDbHeader.setForeground(UITheme.TEXT_MAIN);
+        lblDbHeader.setFont(UITheme.SUBTITLE_FONT);
+        lblDbHeader.setForeground(UITheme.TEXT_DARK);
         dbCard.add(lblDbHeader, BorderLayout.NORTH);
 
-        JPanel dbForm = new JPanel(new GridLayout(5, 2, 10, 10));
+        JPanel dbForm = new JPanel(new GridLayout(5, 2, 10, 8));
         dbForm.setBackground(UITheme.CARD_BG);
 
-        txtDbHost = UITheme.createTextField();
-        txtDbHost.setText("localhost");
-        txtDbPort = UITheme.createTextField();
-        txtDbPort.setText("5432");
-        txtDbName = UITheme.createTextField();
-        txtDbName.setText("campus_erp");
-        txtDbUser = UITheme.createTextField();
-        txtDbUser.setText("postgres");
-        txtDbPass = UITheme.createPasswordField();
-        txtDbPass.setText("Atulx8@69");
+        txtDbHost = new JTextField("localhost");
+        txtDbPort = new JTextField("5432");
+        txtDbName = new JTextField("campus_erp");
+        txtDbUser = new JTextField("postgres");
+        txtDbPass = new JPasswordField("Atulx8@69");
 
         dbForm.add(new JLabel("Host:"));
         dbForm.add(txtDbHost);
@@ -1196,15 +1136,15 @@ class LoginPanel extends JPanel implements ActionListener {
         dbForm.add(txtDbPort);
         dbForm.add(new JLabel("Database:"));
         dbForm.add(txtDbName);
-        dbForm.add(new JLabel("User:"));
+        dbForm.add(new JLabel("DB Username:"));
         dbForm.add(txtDbUser);
-        dbForm.add(new JLabel("Password:"));
+        dbForm.add(new JLabel("DB Password:"));
         dbForm.add(txtDbPass);
         dbCard.add(dbForm, BorderLayout.CENTER);
 
         JPanel dbButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         dbButtons.setBackground(UITheme.CARD_BG);
-        btnTestDb = UITheme.createButton("Ping Database", UITheme.TEAL);
+        btnTestDb = UITheme.createButton("Test DB Connection", UITheme.SECONDARY_GREY);
         btnTestDb.addActionListener(this);
         dbButtons.add(btnTestDb);
         dbCard.add(dbButtons, BorderLayout.SOUTH);
@@ -1213,10 +1153,10 @@ class LoginPanel extends JPanel implements ActionListener {
         centerContainer.add(dbCard);
         add(centerContainer, BorderLayout.CENTER);
 
-        // Status Footer
-        lblStatus = new JLabel("Ready. Verify connection or click Sign In to access dashboard.", SwingConstants.CENTER);
-        lblStatus.setFont(UITheme.FONT_BOLD);
-        lblStatus.setForeground(UITheme.TEXT_MUTED);
+        // Bottom Status Bar
+        lblStatus = new JLabel("Enter your PostgreSQL credentials and demo admin login to begin.", SwingConstants.CENTER);
+        lblStatus.setFont(UITheme.BOLD_FONT);
+        lblStatus.setForeground(UITheme.TEXT_DARK);
         add(lblStatus, BorderLayout.SOUTH);
     }
 
@@ -1228,7 +1168,7 @@ class LoginPanel extends JPanel implements ActionListener {
         String dbPass = new String(txtDbPass.getPassword());
 
         if (host.isEmpty() || port.isEmpty() || dbName.isEmpty() || dbUser.isEmpty()) {
-            showStatus("Please complete all PostgreSQL connection fields.", UITheme.DANGER);
+            showStatus("Please fill in PostgreSQL Host, Port, Database, and DB Username.", UITheme.DANGER_RED);
             return false;
         }
         DatabaseConnection.configure(host, port, dbName, dbUser, dbPass);
@@ -1243,56 +1183,64 @@ class LoginPanel extends JPanel implements ActionListener {
     public void resetLoginFields() {
         txtAdminUser.setText("admin");
         txtAdminPass.setText("admin123");
-        showStatus("Signed out. Re-enter credentials to continue.", UITheme.TEXT_MUTED);
+        showStatus("Logged out. Please log in again.", UITheme.TEXT_DARK);
     }
 
-    @Override
     public void actionPerformed(ActionEvent e) {
-        Object s = e.getSource();
-        if (s == btnClear) {
+        Object source = e.getSource();
+        if (source == btnClear) {
             txtAdminUser.setText("");
             txtAdminPass.setText("");
             showStatus("Login fields cleared.", UITheme.TEXT_MUTED);
-        } else if (s == btnTestDb) {
-            if (!applyDbSettings()) return;
+        } else if (source == btnTestDb) {
+            if (!applyDbSettings()) {
+                return;
+            }
             try {
                 if (db.testConnection()) {
-                    showStatus("SUCCESS: Connected to PostgreSQL (" + DatabaseConnection.getJdbcUrl() + ").", UITheme.SUCCESS);
+                    showStatus("SUCCESS: Connected to PostgreSQL (" + DatabaseConnection.getJdbcUrl() + ").",
+                               UITheme.SUCCESS_GREEN);
                 }
             } catch (SQLException ex) {
-                showStatus("Connection Failed: " + ex.getMessage(), UITheme.DANGER);
+                showStatus("DB Connection Failed: " + ex.getMessage(), UITheme.DANGER_RED);
             }
-        } else if (s == btnLogin) {
-            String u = txtAdminUser.getText().trim();
-            String p = new String(txtAdminPass.getPassword());
+        } else if (source == btnLogin) {
+            String enteredUser = txtAdminUser.getText().trim();
+            String enteredPass = new String(txtAdminPass.getPassword());
 
-            if (u.isEmpty() || p.isEmpty()) {
-                showStatus("Please enter administrator username and password.", UITheme.DANGER);
+            if (enteredUser.isEmpty() || enteredPass.isEmpty()) {
+                showStatus("Please enter both admin username and password.", UITheme.DANGER_RED);
                 return;
             }
-            if (!u.equals(DEMO_USER) || !p.equals(DEMO_PASS)) {
-                showStatus("Invalid administrator credentials.", UITheme.DANGER);
+
+            if (!enteredUser.equals(DEMO_USER) || !enteredPass.equals(DEMO_PASS)) {
+                showStatus("Invalid admin credentials. Please check username and password.", UITheme.DANGER_RED);
                 return;
             }
-            if (!applyDbSettings()) return;
+
+            if (!applyDbSettings()) {
+                return;
+            }
 
             try {
                 if (db.testConnection()) {
-                    showStatus("Authentication successful! Loading system...", UITheme.SUCCESS);
+                    showStatus("Login successful!", UITheme.SUCCESS_GREEN);
                     mainFrame.onLoginSuccess();
                 }
             } catch (SQLException ex) {
-                showStatus("Admin valid, but PostgreSQL connection failed: " + ex.getMessage(), UITheme.DANGER);
+                showStatus("Admin login valid, but PostgreSQL connection failed: " + ex.getMessage(),
+                           UITheme.DANGER_RED);
             }
         }
     }
 }
 
 // =============================================================================
-// SECTION 7: DASHBOARD PANEL
+// Original DashboardPanel
 // =============================================================================
 
 class DashboardPanel extends JPanel implements ActionListener {
+
     private ERPFrame mainFrame;
     private ERPDatabase db;
 
@@ -1315,56 +1263,56 @@ class DashboardPanel extends JPanel implements ActionListener {
     }
 
     private void initUI() {
-        setLayout(new BorderLayout(18, 18));
+        setLayout(new BorderLayout(16, 16));
         setBackground(UITheme.CONTENT_BG);
-        setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
+        setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
-        // Top Header
+        // Top Header + Refresh Button
         JPanel topBar = new JPanel(new BorderLayout());
         topBar.setBackground(UITheme.CONTENT_BG);
-        topBar.add(UITheme.createHeading("System Overview & Live Metrics"), BorderLayout.WEST);
+        topBar.add(UITheme.createHeading("Administration Dashboard"), BorderLayout.WEST);
 
-        btnRefresh = UITheme.createButton("🔄  Refresh Live Data", UITheme.PRIMARY);
+        btnRefresh = UITheme.createButton("Refresh Statistics", UITheme.PRIMARY_BLUE);
         btnRefresh.addActionListener(this);
         topBar.add(btnRefresh, BorderLayout.EAST);
         add(topBar, BorderLayout.NORTH);
 
-        // Center Container
-        JPanel centerPanel = new JPanel(new BorderLayout(18, 18));
+        // Center: 4 Summary Cards + Quick Navigation
+        JPanel centerPanel = new JPanel(new BorderLayout(16, 20));
         centerPanel.setBackground(UITheme.CONTENT_BG);
 
-        // 4 Modern Stat Cards
         JPanel cardsGrid = new JPanel(new GridLayout(2, 2, 16, 16));
         cardsGrid.setBackground(UITheme.CONTENT_BG);
 
         lblTotalStudentsValue = new JLabel("0", SwingConstants.LEFT);
-        lblAttendanceValue    = new JLabel("N/A", SwingConstants.LEFT);
+        lblAttendanceValue = new JLabel("N/A", SwingConstants.LEFT);
         lblFeesCollectedValue = new JLabel("Rs. 0", SwingConstants.LEFT);
-        lblPendingFeesValue   = new JLabel("Rs. 0", SwingConstants.LEFT);
+        lblPendingFeesValue = new JLabel("Rs. 0", SwingConstants.LEFT);
 
-        cardsGrid.add(createStatCard("Total Enrolled Students", lblTotalStudentsValue, UITheme.PRIMARY, "Active records in database"));
-        cardsGrid.add(createStatCard("Overall Attendance Rate", lblAttendanceValue, UITheme.SUCCESS, "Aggregated across all classes"));
-        cardsGrid.add(createStatCard("Total Fees Collected", lblFeesCollectedValue, UITheme.TEAL, "Cumulative tuition revenue"));
-        cardsGrid.add(createStatCard("Pending Tuition Dues", lblPendingFeesValue, UITheme.DANGER, "Outstanding semester balances"));
+        cardsGrid.add(createStatCard("Total Students", lblTotalStudentsValue, UITheme.PRIMARY_BLUE));
+        cardsGrid.add(createStatCard("Overall Attendance", lblAttendanceValue, UITheme.SUCCESS_GREEN));
+        cardsGrid.add(createStatCard("Total Fees Collected", lblFeesCollectedValue, new Color(15, 118, 110)));
+        cardsGrid.add(createStatCard("Pending Fees", lblPendingFeesValue, UITheme.DANGER_RED));
 
         centerPanel.add(cardsGrid, BorderLayout.CENTER);
 
         // Quick Module Navigation Card
-        JPanel quickNavCard = UITheme.createCard();
-        quickNavCard.setLayout(new BorderLayout(12, 12));
+        JPanel quickNavCard = new JPanel(new BorderLayout(10, 10));
+        quickNavCard.setBackground(UITheme.CARD_BG);
+        quickNavCard.setBorder(UITheme.createCardBorder());
 
-        JLabel lblQuick = new JLabel("Quick Management Actions");
-        lblQuick.setFont(UITheme.FONT_SECTION);
-        lblQuick.setForeground(UITheme.TEXT_MAIN);
+        JLabel lblQuick = new JLabel("Quick Module Navigation");
+        lblQuick.setFont(UITheme.SUBTITLE_FONT);
+        lblQuick.setForeground(UITheme.TEXT_DARK);
         quickNavCard.add(lblQuick, BorderLayout.NORTH);
 
         JPanel navButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 6));
         navButtons.setBackground(UITheme.CARD_BG);
 
-        btnGoStudents   = UITheme.createButton("👥  Student Directory", UITheme.PRIMARY);
-        btnGoAttendance = UITheme.createButton("📅  Daily Attendance", UITheme.PRIMARY);
-        btnGoResults    = UITheme.createButton("📝  Examinations & Marks", UITheme.PRIMARY);
-        btnGoFees       = UITheme.createButton("💳  Fee Counter & Receipts", UITheme.PRIMARY);
+        btnGoStudents = UITheme.createButton("Manage Students", UITheme.PRIMARY_BLUE);
+        btnGoAttendance = UITheme.createButton("Mark Attendance", UITheme.PRIMARY_BLUE);
+        btnGoResults = UITheme.createButton("Exam Results", UITheme.PRIMARY_BLUE);
+        btnGoFees = UITheme.createButton("Fee Management", UITheme.PRIMARY_BLUE);
 
         btnGoStudents.addActionListener(this);
         btnGoAttendance.addActionListener(this);
@@ -1380,35 +1328,27 @@ class DashboardPanel extends JPanel implements ActionListener {
         centerPanel.add(quickNavCard, BorderLayout.SOUTH);
         add(centerPanel, BorderLayout.CENTER);
 
-        // Bottom Status
-        lblStatus = new JLabel("Live database statistics synchronized.");
-        lblStatus.setFont(UITheme.FONT_REGULAR);
+        // Bottom Status Label
+        lblStatus = new JLabel("Statistics loaded from PostgreSQL.");
+        lblStatus.setFont(UITheme.LABEL_FONT);
         lblStatus.setForeground(UITheme.TEXT_MUTED);
         add(lblStatus, BorderLayout.SOUTH);
     }
 
-    private JPanel createStatCard(String title, JLabel valLabel, Color accentColor, String subtitle) {
-        JPanel card = UITheme.createCard();
-        card.setLayout(new BorderLayout(8, 8));
-
-        JPanel topBox = new JPanel(new BorderLayout());
-        topBox.setBackground(UITheme.CARD_BG);
+    private JPanel createStatCard(String title, JLabel valueLabel, Color accentColor) {
+        JPanel card = new JPanel(new GridLayout(2, 1, 6, 6));
+        card.setBackground(UITheme.CARD_BG);
+        card.setBorder(UITheme.createCardBorder());
 
         JLabel lblTitle = new JLabel(title);
-        lblTitle.setFont(UITheme.FONT_BOLD);
+        lblTitle.setFont(UITheme.SUBTITLE_FONT);
         lblTitle.setForeground(UITheme.TEXT_MUTED);
-        topBox.add(lblTitle, BorderLayout.WEST);
 
-        valLabel.setFont(UITheme.FONT_STAT_NUM);
-        valLabel.setForeground(accentColor);
+        valueLabel.setFont(UITheme.STAT_VALUE_FONT);
+        valueLabel.setForeground(accentColor);
 
-        JLabel lblSub = new JLabel(subtitle);
-        lblSub.setFont(UITheme.FONT_SMALL);
-        lblSub.setForeground(UITheme.TEXT_MUTED);
-
-        card.add(topBox, BorderLayout.NORTH);
-        card.add(valLabel, BorderLayout.CENTER);
-        card.add(lblSub, BorderLayout.SOUTH);
+        card.add(lblTitle);
+        card.add(valueLabel);
         return card;
     }
 
@@ -1424,30 +1364,36 @@ class DashboardPanel extends JPanel implements ActionListener {
             lblFeesCollectedValue.setText("Rs. " + feesCollected);
             lblPendingFeesValue.setText("Rs. " + pendingFees);
 
-            lblStatus.setText("Metrics refreshed successfully from PostgreSQL.");
-            lblStatus.setForeground(UITheme.SUCCESS);
+            lblStatus.setText("Dashboard statistics refreshed from PostgreSQL.");
+            lblStatus.setForeground(UITheme.SUCCESS_GREEN);
         } catch (SQLException ex) {
-            lblStatus.setText("Failed to load metrics: " + ex.getMessage());
-            lblStatus.setForeground(UITheme.DANGER);
+            lblStatus.setText("Could not load dashboard statistics: " + ex.getMessage());
+            lblStatus.setForeground(UITheme.DANGER_RED);
         }
     }
 
-    @Override
     public void actionPerformed(ActionEvent e) {
-        Object s = e.getSource();
-        if (s == btnRefresh) refreshStatistics();
-        else if (s == btnGoStudents)   mainFrame.showScreen(ERPFrame.SCREEN_STUDENTS);
-        else if (s == btnGoAttendance) mainFrame.showScreen(ERPFrame.SCREEN_ATTENDANCE);
-        else if (s == btnGoResults)    mainFrame.showScreen(ERPFrame.SCREEN_RESULTS);
-        else if (s == btnGoFees)       mainFrame.showScreen(ERPFrame.SCREEN_FEES);
+        Object source = e.getSource();
+        if (source == btnRefresh) {
+            refreshStatistics();
+        } else if (source == btnGoStudents) {
+            mainFrame.showScreen(ERPFrame.SCREEN_STUDENTS);
+        } else if (source == btnGoAttendance) {
+            mainFrame.showScreen(ERPFrame.SCREEN_ATTENDANCE);
+        } else if (source == btnGoResults) {
+            mainFrame.showScreen(ERPFrame.SCREEN_RESULTS);
+        } else if (source == btnGoFees) {
+            mainFrame.showScreen(ERPFrame.SCREEN_FEES);
+        }
     }
 }
 
 // =============================================================================
-// SECTION 8: STUDENT MANAGEMENT PANEL
+// Original StudentPanel
 // =============================================================================
 
 class StudentPanel extends JPanel implements ActionListener, ListSelectionListener {
+
     private ERPDatabase db;
 
     private JTextField txtStudentId;
@@ -1474,53 +1420,54 @@ class StudentPanel extends JPanel implements ActionListener, ListSelectionListen
     }
 
     private void initUI() {
-        setLayout(new BorderLayout(16, 16));
+        setLayout(new BorderLayout(14, 14));
         setBackground(UITheme.CONTENT_BG);
-        setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
+        setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
-        add(UITheme.createHeading("Student Enrollment & Records"), BorderLayout.NORTH);
+        add(UITheme.createHeading("Student Management"), BorderLayout.NORTH);
 
-        JPanel mainSplit = new JPanel(new GridLayout(1, 2, 20, 0));
-        mainSplit.setBackground(UITheme.CONTENT_BG);
+        // Main Split: Left Form Card + Right List/Search Card
+        JPanel mainArea = new JPanel(new GridLayout(1, 2, 16, 0));
+        mainArea.setBackground(UITheme.CONTENT_BG);
 
-        // Form Card
-        JPanel formCard = UITheme.createCard();
-        formCard.setLayout(new BorderLayout(12, 14));
+        // Left: Student Details Form
+        JPanel formCard = new JPanel(new BorderLayout(10, 12));
+        formCard.setBackground(UITheme.CARD_BG);
+        formCard.setBorder(UITheme.createCardBorder());
 
-        JLabel lblFormTitle = new JLabel("Student Information Form");
-        lblFormTitle.setFont(UITheme.FONT_SECTION);
-        lblFormTitle.setForeground(UITheme.TEXT_MAIN);
+        JLabel lblFormTitle = new JLabel("Student Details");
+        lblFormTitle.setFont(UITheme.SUBTITLE_FONT);
         formCard.add(lblFormTitle, BorderLayout.NORTH);
 
         JPanel fieldsGrid = new JPanel(new GridLayout(5, 2, 10, 12));
         fieldsGrid.setBackground(UITheme.CARD_BG);
 
-        txtStudentId = UITheme.createTextField();
+        txtStudentId = new JTextField();
         txtStudentId.setEditable(false);
-        txtStudentId.setBackground(new Color(241, 245, 249));
-        txtRollNumber = UITheme.createTextField();
-        txtName = UITheme.createTextField();
-        txtDepartment = UITheme.createTextField();
-        txtSemester = UITheme.createTextField();
+        txtStudentId.setBackground(UITheme.CONTENT_BG);
+        txtRollNumber = new JTextField();
+        txtName = new JTextField();
+        txtDepartment = new JTextField();
+        txtSemester = new JTextField();
 
         fieldsGrid.add(new JLabel("Student ID (Auto):"));
         fieldsGrid.add(txtStudentId);
         fieldsGrid.add(new JLabel("Roll Number:"));
         fieldsGrid.add(txtRollNumber);
-        fieldsGrid.add(new JLabel("Student Full Name:"));
+        fieldsGrid.add(new JLabel("Full Name:"));
         fieldsGrid.add(txtName);
-        fieldsGrid.add(new JLabel("Department (e.g., CSE):"));
+        fieldsGrid.add(new JLabel("Department (e.g. CSE):"));
         fieldsGrid.add(txtDepartment);
-        fieldsGrid.add(new JLabel("Current Semester (1-8):"));
+        fieldsGrid.add(new JLabel("Semester (1-8):"));
         fieldsGrid.add(txtSemester);
         formCard.add(fieldsGrid, BorderLayout.CENTER);
 
         JPanel formButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         formButtons.setBackground(UITheme.CARD_BG);
-        btnAdd    = UITheme.createButton("Add Student", UITheme.PRIMARY);
-        btnUpdate = UITheme.createButton("Update", UITheme.SUCCESS);
-        btnDelete = UITheme.createButton("Delete", UITheme.DANGER);
-        btnClear  = UITheme.createButton("Clear", UITheme.SECONDARY);
+        btnAdd = UITheme.createButton("Add", UITheme.PRIMARY_BLUE);
+        btnUpdate = UITheme.createButton("Update", UITheme.SUCCESS_GREEN);
+        btnDelete = UITheme.createButton("Delete", UITheme.DANGER_RED);
+        btnClear = UITheme.createButton("Clear", UITheme.SECONDARY_GREY);
 
         btnAdd.addActionListener(this);
         btnUpdate.addActionListener(this);
@@ -1533,15 +1480,16 @@ class StudentPanel extends JPanel implements ActionListener, ListSelectionListen
         formButtons.add(btnClear);
         formCard.add(formButtons, BorderLayout.SOUTH);
 
-        // List / Search Card
-        JPanel listCard = UITheme.createCard();
-        listCard.setLayout(new BorderLayout(10, 12));
+        // Right: Search & Student List
+        JPanel listCard = new JPanel(new BorderLayout(10, 10));
+        listCard.setBackground(UITheme.CARD_BG);
+        listCard.setBorder(UITheme.createCardBorder());
 
         JPanel searchBar = new JPanel(new BorderLayout(8, 0));
         searchBar.setBackground(UITheme.CARD_BG);
-        txtSearch = UITheme.createTextField();
-        btnSearch  = UITheme.createButton("Search", UITheme.PRIMARY);
-        btnShowAll = UITheme.createButton("Show All", UITheme.SECONDARY);
+        txtSearch = new JTextField();
+        btnSearch = UITheme.createButton("Search", UITheme.PRIMARY_BLUE);
+        btnShowAll = UITheme.createButton("Show All", UITheme.SECONDARY_GREY);
         btnSearch.addActionListener(this);
         btnShowAll.addActionListener(this);
 
@@ -1550,7 +1498,7 @@ class StudentPanel extends JPanel implements ActionListener, ListSelectionListen
         searchBtns.add(btnSearch);
         searchBtns.add(btnShowAll);
 
-        searchBar.add(new JLabel("🔍  Filter:"), BorderLayout.WEST);
+        searchBar.add(new JLabel("Search Roll/Name: "), BorderLayout.WEST);
         searchBar.add(txtSearch, BorderLayout.CENTER);
         searchBar.add(searchBtns, BorderLayout.EAST);
         listCard.add(searchBar, BorderLayout.NORTH);
@@ -1558,66 +1506,45 @@ class StudentPanel extends JPanel implements ActionListener, ListSelectionListen
         listModel = new DefaultListModel<Student>();
         studentList = new JList<Student>(listModel);
         studentList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        studentList.setFont(UITheme.FONT_REGULAR);
+        studentList.setFont(UITheme.LABEL_FONT);
         studentList.addListSelectionListener(this);
-
-        // Modern Custom List Renderer
-        studentList.setCellRenderer(new DefaultListCellRenderer() {
-            @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
-                JLabel l = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-                if (value instanceof Student) {
-                    Student s = (Student) value;
-                    l.setText("   👤  " + s.getRollNumber() + "  —  " + s.getName() + "  [" + s.getDepartment() + " | Sem " + s.getSemester() + "]");
-                }
-                l.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
-                if (isSelected) {
-                    l.setBackground(new Color(239, 246, 255));
-                    l.setForeground(UITheme.PRIMARY);
-                    l.setFont(UITheme.FONT_BOLD);
-                } else {
-                    l.setBackground(index % 2 == 0 ? Color.WHITE : new Color(248, 250, 252));
-                    l.setForeground(UITheme.TEXT_MAIN);
-                }
-                return l;
-            }
-        });
-
         listCard.add(new JScrollPane(studentList), BorderLayout.CENTER);
 
-        mainSplit.add(formCard);
-        mainSplit.add(listCard);
-        add(mainSplit, BorderLayout.CENTER);
+        mainArea.add(formCard);
+        mainArea.add(listCard);
+        add(mainArea, BorderLayout.CENTER);
 
-        lblStatus = new JLabel("Select any student from the list to view/modify details, or fill the form to register.");
-        lblStatus.setFont(UITheme.FONT_BOLD);
+        lblStatus = new JLabel("Select a student from the list to edit or delete, or fill in details to add.");
+        lblStatus.setFont(UITheme.BOLD_FONT);
         lblStatus.setForeground(UITheme.TEXT_MUTED);
         add(lblStatus, BorderLayout.SOUTH);
     }
 
     public void refreshData() {
-        loadStudents(null);
+        loadStudentList(null);
     }
 
-    private void loadStudents(String kw) {
+    private void loadStudentList(String keyword) {
         listModel.clear();
         try {
-            ArrayList<Student> list = (kw == null || kw.trim().isEmpty())
-                ? db.getAllStudents()
-                : db.searchStudents(kw);
-
-            for (int i = 0; i < list.size(); i++) {
-                listModel.addElement(list.get(i));
+            ArrayList<Student> students;
+            if (keyword == null || keyword.trim().isEmpty()) {
+                students = db.getAllStudents();
+            } else {
+                students = db.searchStudents(keyword);
             }
-            lblStatus.setText("Loaded " + list.size() + " student record(s).");
-            lblStatus.setForeground(UITheme.SUCCESS);
+            for (int i = 0; i < students.size(); i++) {
+                listModel.addElement(students.get(i));
+            }
+            lblStatus.setText("Loaded " + students.size() + " student(s) from database.");
+            lblStatus.setForeground(UITheme.SUCCESS_GREEN);
         } catch (SQLException ex) {
-            lblStatus.setText("Database Error: " + ex.getMessage());
-            lblStatus.setForeground(UITheme.DANGER);
+            lblStatus.setText("Failed to load students: " + ex.getMessage());
+            lblStatus.setForeground(UITheme.DANGER_RED);
         }
     }
 
-    private void clearFields() {
+    private void clearForm() {
         txtStudentId.setText("");
         txtRollNumber.setText("");
         txtName.setText("");
@@ -1626,112 +1553,159 @@ class StudentPanel extends JPanel implements ActionListener, ListSelectionListen
         studentList.clearSelection();
     }
 
-    @Override
     public void valueChanged(ListSelectionEvent e) {
         if (!e.getValueIsAdjusting()) {
-            Student s = studentList.getSelectedValue();
-            if (s != null) {
-                txtStudentId.setText(String.valueOf(s.getStudentId()));
-                txtRollNumber.setText(s.getRollNumber());
-                txtName.setText(s.getName());
-                txtDepartment.setText(s.getDepartment());
-                txtSemester.setText(String.valueOf(s.getSemester()));
-                lblStatus.setText("Selected student: " + s.getName());
-                lblStatus.setForeground(UITheme.PRIMARY);
+            Student selected = studentList.getSelectedValue();
+            if (selected != null) {
+                txtStudentId.setText(String.valueOf(selected.getStudentId()));
+                txtRollNumber.setText(selected.getRollNumber());
+                txtName.setText(selected.getName());
+                txtDepartment.setText(selected.getDepartment());
+                txtSemester.setText(String.valueOf(selected.getSemester()));
+                lblStatus.setText("Selected student: " + selected.getName());
+                lblStatus.setForeground(UITheme.TEXT_DARK);
             }
         }
     }
 
-    @Override
     public void actionPerformed(ActionEvent e) {
-        Object src = e.getSource();
-        if (src == btnClear) {
-            clearFields();
+        Object source = e.getSource();
+        if (source == btnClear) {
+            clearForm();
             lblStatus.setText("Form cleared.");
             lblStatus.setForeground(UITheme.TEXT_MUTED);
-        } else if (src == btnSearch) {
-            loadStudents(txtSearch.getText().trim());
-        } else if (src == btnShowAll) {
+        } else if (source == btnSearch) {
+            loadStudentList(txtSearch.getText().trim());
+        } else if (source == btnShowAll) {
             txtSearch.setText("");
-            loadStudents(null);
-        } else if (src == btnAdd) {
+            loadStudentList(null);
+        } else if (source == btnAdd) {
             String roll = txtRollNumber.getText().trim();
             String name = txtName.getText().trim();
             String dept = txtDepartment.getText().trim();
             String semStr = txtSemester.getText().trim();
 
             if (roll.isEmpty() || name.isEmpty() || dept.isEmpty() || semStr.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Please fill in all student fields.", "Validation Warning", JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Please fill in all fields (Roll Number, Name, Department, Semester).",
+                        "Validation Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }
+
+            int sem;
             try {
-                int sem = Integer.parseInt(semStr);
+                sem = Integer.parseInt(semStr);
                 if (sem < 1 || sem > 8) {
-                    JOptionPane.showMessageDialog(this, "Semester must be an integer between 1 and 8.", "Invalid Semester", JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.showMessageDialog(this, "Semester must be a number between 1 and 8.",
+                            "Validation Error", JOptionPane.WARNING_MESSAGE);
                     return;
                 }
-                db.addStudent(new Student(0, roll, name, dept, sem));
-                lblStatus.setText("Student " + name + " added successfully!");
-                lblStatus.setForeground(UITheme.SUCCESS);
-                clearFields();
-                loadStudents(null);
             } catch (NumberFormatException nfe) {
-                JOptionPane.showMessageDialog(this, "Semester must be a valid numeric digit.", "Input Error", JOptionPane.ERROR_MESSAGE);
-            } catch (SQLException ex) {
-                JOptionPane.showMessageDialog(this, "Could not add student: " + ex.getMessage(), "Database Error", JOptionPane.ERROR_MESSAGE);
-            }
-        } else if (src == btnUpdate) {
-            if (txtStudentId.getText().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Select a student from the list first to update.", "Selection Required", JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Semester must be a valid integer.",
+                        "Validation Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }
+
+            Student newStudent = new Student(0, roll, name, dept, sem);
             try {
-                int id = Integer.parseInt(txtStudentId.getText());
-                int sem = Integer.parseInt(txtSemester.getText().trim());
+                db.addStudent(newStudent);
+                lblStatus.setText("Student added: " + name);
+                lblStatus.setForeground(UITheme.SUCCESS_GREEN);
+                clearForm();
+                loadStudentList(null);
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this, "Failed to add student: " + ex.getMessage(),
+                        "Database Error", JOptionPane.ERROR_MESSAGE);
+            }
+        } else if (source == btnUpdate) {
+            String idStr = txtStudentId.getText().trim();
+            if (idStr.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Please select a student from the list to update.",
+                        "Validation Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            String roll = txtRollNumber.getText().trim();
+            String name = txtName.getText().trim();
+            String dept = txtDepartment.getText().trim();
+            String semStr = txtSemester.getText().trim();
+
+            if (roll.isEmpty() || name.isEmpty() || dept.isEmpty() || semStr.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Fields cannot be blank.",
+                        "Validation Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            int sem;
+            try {
+                sem = Integer.parseInt(semStr);
                 if (sem < 1 || sem > 8) {
-                    JOptionPane.showMessageDialog(this, "Semester must be between 1 and 8.", "Input Error", JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.showMessageDialog(this, "Semester must be between 1 and 8.",
+                            "Validation Error", JOptionPane.WARNING_MESSAGE);
                     return;
                 }
-                boolean ok = db.updateStudent(new Student(id, txtRollNumber.getText().trim(), txtName.getText().trim(), txtDepartment.getText().trim(), sem));
-                if (ok) {
-                    lblStatus.setText("Student record updated successfully!");
-                    lblStatus.setForeground(UITheme.SUCCESS);
-                    loadStudents(null);
-                }
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Update failed: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-            }
-        } else if (src == btnDelete) {
-            if (txtStudentId.getText().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Select a student from the list to delete.", "Selection Required", JOptionPane.WARNING_MESSAGE);
+            } catch (NumberFormatException nfe) {
+                JOptionPane.showMessageDialog(this, "Semester must be a valid integer.",
+                        "Validation Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }
-            int id = Integer.parseInt(txtStudentId.getText());
+
+            Student updatedStudent = new Student(Integer.parseInt(idStr), roll, name, dept, sem);
             try {
-                if (db.hasDependentRecords(id)) {
-                    JOptionPane.showMessageDialog(this, "Cannot delete student because dependent records (attendance, results, or fees) exist.\nReferential integrity restriction (ON DELETE RESTRICT).", "Foreign Key Constraint", JOptionPane.ERROR_MESSAGE);
-                    return;
-                }
-                int confirm = JOptionPane.showConfirmDialog(this, "Are you sure you want to delete student: " + txtName.getText() + "?", "Confirm Deletion", JOptionPane.YES_NO_OPTION);
-                if (confirm == JOptionPane.YES_OPTION) {
-                    db.deleteStudent(id);
-                    lblStatus.setText("Student deleted successfully.");
-                    lblStatus.setForeground(UITheme.SUCCESS);
-                    clearFields();
-                    loadStudents(null);
+                boolean ok = db.updateStudent(updatedStudent);
+                if (ok) {
+                    lblStatus.setText("Student updated: " + name);
+                    lblStatus.setForeground(UITheme.SUCCESS_GREEN);
+                    loadStudentList(null);
+                } else {
+                    lblStatus.setText("Student record not found to update.");
+                    lblStatus.setForeground(UITheme.DANGER_RED);
                 }
             } catch (SQLException ex) {
-                JOptionPane.showMessageDialog(this, "Deletion failed: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Failed to update student: " + ex.getMessage(),
+                        "Database Error", JOptionPane.ERROR_MESSAGE);
+            }
+        } else if (source == btnDelete) {
+            String idStr = txtStudentId.getText().trim();
+            if (idStr.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Please select a student from the list to delete.",
+                        "Validation Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            int studentId = Integer.parseInt(idStr);
+            try {
+                if (db.hasDependentRecords(studentId)) {
+                    JOptionPane.showMessageDialog(this,
+                            "Cannot delete this student because attendance, result, or fee records exist for them.\n" +
+                            "This protects referential integrity (foreign key ON DELETE RESTRICT).",
+                            "Delete Blocked", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+
+                int choice = JOptionPane.showConfirmDialog(this,
+                        "Are you sure you want to delete student: " + txtName.getText() + "?",
+                        "Confirm Deletion", JOptionPane.YES_NO_OPTION);
+                if (choice == JOptionPane.YES_OPTION) {
+                    db.deleteStudent(studentId);
+                    lblStatus.setText("Student deleted successfully.");
+                    lblStatus.setForeground(UITheme.SUCCESS_GREEN);
+                    clearForm();
+                    loadStudentList(null);
+                }
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this, "Failed to delete student: " + ex.getMessage(),
+                        "Database Error", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
 }
 
 // =============================================================================
-// SECTION 9: ATTENDANCE MANAGEMENT PANEL
+// Original AttendancePanel
 // =============================================================================
 
 class AttendancePanel extends JPanel implements ActionListener {
+
     private ERPDatabase db;
 
     private JComboBox<Student> cmbStudents;
@@ -1755,40 +1729,36 @@ class AttendancePanel extends JPanel implements ActionListener {
     }
 
     private void initUI() {
-        setLayout(new BorderLayout(16, 16));
+        setLayout(new BorderLayout(14, 14));
         setBackground(UITheme.CONTENT_BG);
-        setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
+        setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
-        add(UITheme.createHeading("Daily Attendance Register"), BorderLayout.NORTH);
+        add(UITheme.createHeading("Attendance Management"), BorderLayout.NORTH);
 
-        JPanel centerPanel = new JPanel(new BorderLayout(16, 16));
+        JPanel centerPanel = new JPanel(new BorderLayout(14, 14));
         centerPanel.setBackground(UITheme.CONTENT_BG);
 
-        // Form Card
-        JPanel formCard = UITheme.createCard();
-        formCard.setLayout(new BorderLayout(12, 14));
+        // Top Form Card
+        JPanel formCard = new JPanel(new BorderLayout(10, 10));
+        formCard.setBackground(UITheme.CARD_BG);
+        formCard.setBorder(UITheme.createCardBorder());
 
-        JPanel fieldsGrid = new JPanel(new GridLayout(3, 2, 12, 12));
+        JPanel fieldsGrid = new JPanel(new GridLayout(3, 2, 10, 10));
         fieldsGrid.setBackground(UITheme.CARD_BG);
 
         cmbStudents = new JComboBox<Student>();
-        cmbStudents.setFont(UITheme.FONT_REGULAR);
+        cmbStudents.setFont(UITheme.LABEL_FONT);
         cmbStudents.addActionListener(this);
 
-        txtDate = UITheme.createTextField();
-        txtDate.setText(new Date(System.currentTimeMillis()).toString());
+        txtDate = new JTextField(new Date(System.currentTimeMillis()).toString());
+        txtDate.setFont(UITheme.LABEL_FONT);
 
-        JPanel radioPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 0));
+        JPanel radioPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 0));
         radioPanel.setBackground(UITheme.CARD_BG);
-        rbPresent = new JRadioButton("Present (P)", true);
-        rbAbsent  = new JRadioButton("Absent (A)", false);
+        rbPresent = new JRadioButton("Present", true);
+        rbAbsent = new JRadioButton("Absent", false);
         rbPresent.setBackground(UITheme.CARD_BG);
         rbAbsent.setBackground(UITheme.CARD_BG);
-        rbPresent.setFont(UITheme.FONT_BOLD);
-        rbAbsent.setFont(UITheme.FONT_BOLD);
-        rbPresent.setForeground(UITheme.SUCCESS);
-        rbAbsent.setForeground(UITheme.DANGER);
-
         statusGroup = new ButtonGroup();
         statusGroup.add(rbPresent);
         statusGroup.add(rbAbsent);
@@ -1797,18 +1767,19 @@ class AttendancePanel extends JPanel implements ActionListener {
 
         fieldsGrid.add(new JLabel("Select Student:"));
         fieldsGrid.add(cmbStudents);
-        fieldsGrid.add(new JLabel("Attendance Date (YYYY-MM-DD):"));
+        fieldsGrid.add(new JLabel("Date (YYYY-MM-DD):"));
         fieldsGrid.add(txtDate);
         fieldsGrid.add(new JLabel("Attendance Status:"));
         fieldsGrid.add(radioPanel);
+
         formCard.add(fieldsGrid, BorderLayout.CENTER);
 
         JPanel buttonsRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
         buttonsRow.setBackground(UITheme.CARD_BG);
-        btnMark        = UITheme.createButton("Mark Attendance", UITheme.PRIMARY);
-        btnUpdate      = UITheme.createButton("Update Record", UITheme.SUCCESS);
-        btnViewHistory = UITheme.createButton("View History & %", UITheme.SECONDARY);
-        btnClear       = UITheme.createButton("Clear", UITheme.SECONDARY);
+        btnMark = UITheme.createButton("Mark Attendance", UITheme.PRIMARY_BLUE);
+        btnUpdate = UITheme.createButton("Update Attendance", UITheme.SUCCESS_GREEN);
+        btnViewHistory = UITheme.createButton("View History & %", UITheme.SECONDARY_GREY);
+        btnClear = UITheme.createButton("Clear", UITheme.SECONDARY_GREY);
 
         btnMark.addActionListener(this);
         btnUpdate.addActionListener(this);
@@ -1824,24 +1795,25 @@ class AttendancePanel extends JPanel implements ActionListener {
         centerPanel.add(formCard, BorderLayout.NORTH);
 
         // History Card
-        JPanel historyCard = UITheme.createCard();
-        historyCard.setLayout(new BorderLayout(10, 10));
+        JPanel historyCard = new JPanel(new BorderLayout(10, 10));
+        historyCard.setBackground(UITheme.CARD_BG);
+        historyCard.setBorder(UITheme.createCardBorder());
 
-        lblPercentage = new JLabel("Student Attendance: Select student to inspect");
-        lblPercentage.setFont(UITheme.FONT_SECTION);
-        lblPercentage.setForeground(UITheme.PRIMARY);
+        lblPercentage = new JLabel("Attendance Percentage: N/A");
+        lblPercentage.setFont(UITheme.SUBTITLE_FONT);
+        lblPercentage.setForeground(UITheme.PRIMARY_BLUE);
         historyCard.add(lblPercentage, BorderLayout.NORTH);
 
         txtHistory = new JTextArea();
         txtHistory.setEditable(false);
-        txtHistory.setFont(UITheme.FONT_MONO);
+        txtHistory.setFont(UITheme.MONO_FONT);
         historyCard.add(new JScrollPane(txtHistory), BorderLayout.CENTER);
 
         centerPanel.add(historyCard, BorderLayout.CENTER);
         add(centerPanel, BorderLayout.CENTER);
 
-        lblStatus = new JLabel("Ready to record daily attendance.");
-        lblStatus.setFont(UITheme.FONT_REGULAR);
+        lblStatus = new JLabel("Select a student and date to mark or view attendance.");
+        lblStatus.setFont(UITheme.BOLD_FONT);
         lblStatus.setForeground(UITheme.TEXT_MUTED);
         add(lblStatus, BorderLayout.SOUTH);
     }
@@ -1850,100 +1822,109 @@ class AttendancePanel extends JPanel implements ActionListener {
         cmbStudents.removeActionListener(this);
         cmbStudents.removeAllItems();
         try {
-            ArrayList<Student> list = db.getAllStudents();
-            for (int i = 0; i < list.size(); i++) {
-                cmbStudents.addItem(list.get(i));
+            ArrayList<Student> students = db.getAllStudents();
+            for (int i = 0; i < students.size(); i++) {
+                cmbStudents.addItem(students.get(i));
             }
-            if (list.size() > 0) {
+            if (students.size() > 0) {
                 loadHistory();
             } else {
-                txtHistory.setText("No registered students found.");
+                txtHistory.setText("No students found in database.");
             }
         } catch (SQLException ex) {
             lblStatus.setText("Error loading students: " + ex.getMessage());
-            lblStatus.setForeground(UITheme.DANGER);
+            lblStatus.setForeground(UITheme.DANGER_RED);
         } finally {
             cmbStudents.addActionListener(this);
         }
     }
 
     private void loadHistory() {
-        Student s = (Student) cmbStudents.getSelectedItem();
-        if (s == null) return;
+        Student selected = (Student) cmbStudents.getSelectedItem();
+        if (selected == null) {
+            return;
+        }
         try {
-            String pct = db.getStudentAttendancePercentage(s.getStudentId());
-            lblPercentage.setText("Attendance for " + s.getName() + ": " + pct);
+            String pct = db.getStudentAttendancePercentage(selected.getStudentId());
+            lblPercentage.setText("Attendance Percentage: " + pct);
 
-            ArrayList<String> hist = db.getAttendanceHistory(s.getStudentId());
+            ArrayList<String> history = db.getAttendanceHistory(selected.getStudentId());
             StringBuilder sb = new StringBuilder();
-            sb.append("======================================================================\n");
-            sb.append("ATTENDANCE LOG: ").append(s.getRollNumber()).append(" — ").append(s.getName()).append("\n");
-            sb.append("======================================================================\n");
-            if (hist.isEmpty()) {
-                sb.append("No recorded entries found for this student.\n");
+            sb.append("Attendance history for ").append(selected.getName()).append(":\n");
+            sb.append("----------------------------------------------------------\n");
+            if (history.isEmpty()) {
+                sb.append("No records marked yet.");
             } else {
-                for (int i = 0; i < hist.size(); i++) {
-                    sb.append(String.format("  [%02d]  %s\n", (i + 1), hist.get(i)));
+                for (int i = 0; i < history.size(); i++) {
+                    sb.append(history.get(i)).append("\n");
                 }
             }
             txtHistory.setText(sb.toString());
         } catch (SQLException ex) {
-            lblStatus.setText("Error loading attendance: " + ex.getMessage());
-            lblStatus.setForeground(UITheme.DANGER);
+            lblStatus.setText("Error loading attendance history: " + ex.getMessage());
+            lblStatus.setForeground(UITheme.DANGER_RED);
         }
     }
 
-    @Override
     public void actionPerformed(ActionEvent e) {
-        Object src = e.getSource();
-        if (src == cmbStudents || src == btnViewHistory) {
+        Object source = e.getSource();
+        if (source == cmbStudents || source == btnViewHistory) {
             loadHistory();
-        } else if (src == btnClear) {
+        } else if (source == btnClear) {
             txtHistory.setText("");
-            lblPercentage.setText("Select student to view attendance statistics.");
-        } else if (src == btnMark || src == btnUpdate) {
-            Student s = (Student) cmbStudents.getSelectedItem();
-            if (s == null) {
-                JOptionPane.showMessageDialog(this, "Please select a student.", "Warning", JOptionPane.WARNING_MESSAGE);
+            lblPercentage.setText("Attendance Percentage: N/A");
+            lblStatus.setText("History cleared.");
+            lblStatus.setForeground(UITheme.TEXT_MUTED);
+        } else if (source == btnMark || source == btnUpdate) {
+            Student selected = (Student) cmbStudents.getSelectedItem();
+            if (selected == null) {
+                JOptionPane.showMessageDialog(this, "Please select a student.", "Validation Error",
+                        JOptionPane.WARNING_MESSAGE);
                 return;
             }
+
             String dateStr = txtDate.getText().trim();
-            Date d;
+            Date attendanceDate;
             try {
-                d = Date.valueOf(dateStr);
+                attendanceDate = Date.valueOf(dateStr);
             } catch (IllegalArgumentException iae) {
-                JOptionPane.showMessageDialog(this, "Invalid date format. Use YYYY-MM-DD (e.g., 2026-11-29).", "Date Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Date must be in format YYYY-MM-DD (e.g. 2026-11-29).",
+                        "Validation Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }
-            String st = rbPresent.isSelected() ? "Present" : "Absent";
+
+            String status = rbPresent.isSelected() ? "Present" : "Absent";
+
             try {
-                if (src == btnMark) {
-                    db.markAttendance(s.getStudentId(), d, st);
-                    lblStatus.setText("Marked " + st + " for " + s.getName() + " on " + d);
-                    lblStatus.setForeground(UITheme.SUCCESS);
+                if (source == btnMark) {
+                    db.markAttendance(selected.getStudentId(), attendanceDate, status);
+                    lblStatus.setText("Marked " + status + " for " + selected.getName() + " on " + dateStr);
+                    lblStatus.setForeground(UITheme.SUCCESS_GREEN);
                 } else {
-                    boolean ok = db.updateAttendance(s.getStudentId(), d, st);
+                    boolean ok = db.updateAttendance(selected.getStudentId(), attendanceDate, status);
                     if (ok) {
-                        lblStatus.setText("Updated attendance to " + st + " on " + d);
-                        lblStatus.setForeground(UITheme.SUCCESS);
+                        lblStatus.setText("Updated attendance to " + status + " for " + selected.getName() + " on " + dateStr);
+                        lblStatus.setForeground(UITheme.SUCCESS_GREEN);
                     } else {
-                        lblStatus.setText("No existing attendance found on " + d + " to update.");
-                        lblStatus.setForeground(UITheme.WARNING);
+                        lblStatus.setText("No existing record found for " + dateStr + " to update. Use Mark Attendance instead.");
+                        lblStatus.setForeground(UITheme.DANGER_RED);
                     }
                 }
                 loadHistory();
             } catch (SQLException ex) {
-                JOptionPane.showMessageDialog(this, "Attendance error: " + ex.getMessage(), "Database Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Could not save attendance: " + ex.getMessage(),
+                        "Database Error", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
 }
 
 // =============================================================================
-// SECTION 10: RESULTS & EXAM PANEL
+// Original ResultPanel
 // =============================================================================
 
 class ResultPanel extends JPanel implements ActionListener {
+
     private ERPDatabase db;
 
     private JComboBox<Student> cmbStudents;
@@ -1965,29 +1946,30 @@ class ResultPanel extends JPanel implements ActionListener {
     }
 
     private void initUI() {
-        setLayout(new BorderLayout(16, 16));
+        setLayout(new BorderLayout(14, 14));
         setBackground(UITheme.CONTENT_BG);
-        setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
+        setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
-        add(UITheme.createHeading("Examination Marks & Grade Sheet"), BorderLayout.NORTH);
+        add(UITheme.createHeading("Examination & Results"), BorderLayout.NORTH);
 
-        JPanel centerPanel = new JPanel(new BorderLayout(16, 16));
+        JPanel centerPanel = new JPanel(new BorderLayout(14, 14));
         centerPanel.setBackground(UITheme.CONTENT_BG);
 
-        // Form Card
-        JPanel formCard = UITheme.createCard();
-        formCard.setLayout(new BorderLayout(12, 14));
+        // Top Form Card
+        JPanel formCard = new JPanel(new BorderLayout(10, 10));
+        formCard.setBackground(UITheme.CARD_BG);
+        formCard.setBorder(UITheme.createCardBorder());
 
-        JPanel fieldsGrid = new JPanel(new GridLayout(4, 2, 12, 12));
+        JPanel fieldsGrid = new JPanel(new GridLayout(4, 2, 10, 10));
         fieldsGrid.setBackground(UITheme.CARD_BG);
 
         cmbStudents = new JComboBox<Student>();
-        cmbStudents.setFont(UITheme.FONT_REGULAR);
+        cmbStudents.setFont(UITheme.LABEL_FONT);
         cmbStudents.addActionListener(this);
 
-        txtSemester = UITheme.createTextField();
-        txtSubject  = UITheme.createTextField();
-        txtMarks    = UITheme.createTextField();
+        txtSemester = new JTextField();
+        txtSubject = new JTextField();
+        txtMarks = new JTextField();
 
         fieldsGrid.add(new JLabel("Select Student:"));
         fieldsGrid.add(cmbStudents);
@@ -2001,10 +1983,10 @@ class ResultPanel extends JPanel implements ActionListener {
 
         JPanel buttonsRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
         buttonsRow.setBackground(UITheme.CARD_BG);
-        btnAddMarks    = UITheme.createButton("Save Marks", UITheme.PRIMARY);
-        btnUpdateMarks = UITheme.createButton("Update Subject", UITheme.SUCCESS);
-        btnViewResults = UITheme.createButton("Generate Report", UITheme.SECONDARY);
-        btnClear       = UITheme.createButton("Clear", UITheme.SECONDARY);
+        btnAddMarks = UITheme.createButton("Save Marks", UITheme.PRIMARY_BLUE);
+        btnUpdateMarks = UITheme.createButton("Update Marks", UITheme.SUCCESS_GREEN);
+        btnViewResults = UITheme.createButton("View Results", UITheme.SECONDARY_GREY);
+        btnClear = UITheme.createButton("Clear", UITheme.SECONDARY_GREY);
 
         btnAddMarks.addActionListener(this);
         btnUpdateMarks.addActionListener(this);
@@ -2020,24 +2002,25 @@ class ResultPanel extends JPanel implements ActionListener {
         centerPanel.add(formCard, BorderLayout.NORTH);
 
         // Report Card
-        JPanel reportCard = UITheme.createCard();
-        reportCard.setLayout(new BorderLayout(10, 10));
+        JPanel reportCard = new JPanel(new BorderLayout(8, 8));
+        reportCard.setBackground(UITheme.CARD_BG);
+        reportCard.setBorder(UITheme.createCardBorder());
 
-        JLabel lblRepTitle = new JLabel("Official Grade Card (A+: 90+, A: 80-89, B: 70-79, C: 60-69, D: 40-59, F: <40)");
-        lblRepTitle.setFont(UITheme.FONT_BOLD);
-        lblRepTitle.setForeground(UITheme.TEXT_MAIN);
-        reportCard.add(lblRepTitle, BorderLayout.NORTH);
+        JLabel lblReportTitle = new JLabel("Semester Result Sheet (90+: A+, 80-89: A, 70-79: B, 60-69: C, 40-59: D, <40: F)");
+        lblReportTitle.setFont(UITheme.BOLD_FONT);
+        lblReportTitle.setForeground(UITheme.TEXT_DARK);
+        reportCard.add(lblReportTitle, BorderLayout.NORTH);
 
         txtReport = new JTextArea();
         txtReport.setEditable(false);
-        txtReport.setFont(UITheme.FONT_MONO);
+        txtReport.setFont(UITheme.MONO_FONT);
         reportCard.add(new JScrollPane(txtReport), BorderLayout.CENTER);
 
         centerPanel.add(reportCard, BorderLayout.CENTER);
         add(centerPanel, BorderLayout.CENTER);
 
-        lblStatus = new JLabel("Select student and semester to view or record academic marks.");
-        lblStatus.setFont(UITheme.FONT_REGULAR);
+        lblStatus = new JLabel("Select a student and semester to manage or view marks.");
+        lblStatus.setFont(UITheme.BOLD_FONT);
         lblStatus.setForeground(UITheme.TEXT_MUTED);
         add(lblStatus, BorderLayout.SOUTH);
     }
@@ -2046,110 +2029,146 @@ class ResultPanel extends JPanel implements ActionListener {
         cmbStudents.removeActionListener(this);
         cmbStudents.removeAllItems();
         try {
-            ArrayList<Student> list = db.getAllStudents();
-            for (int i = 0; i < list.size(); i++) {
-                cmbStudents.addItem(list.get(i));
+            ArrayList<Student> students = db.getAllStudents();
+            for (int i = 0; i < students.size(); i++) {
+                cmbStudents.addItem(students.get(i));
             }
-            if (list.size() > 0) {
-                Student s = (Student) cmbStudents.getSelectedItem();
-                txtSemester.setText(String.valueOf(s.getSemester()));
+            if (students.size() > 0) {
+                Student first = (Student) cmbStudents.getSelectedItem();
+                txtSemester.setText(String.valueOf(first.getSemester()));
                 loadReport();
             } else {
-                txtReport.setText("No student records available.");
+                txtReport.setText("No students found in database.");
             }
         } catch (SQLException ex) {
-            lblStatus.setText("Error: " + ex.getMessage());
-            lblStatus.setForeground(UITheme.DANGER);
+            lblStatus.setText("Error loading students: " + ex.getMessage());
+            lblStatus.setForeground(UITheme.DANGER_RED);
         } finally {
             cmbStudents.addActionListener(this);
         }
     }
 
     private void loadReport() {
-        Student s = (Student) cmbStudents.getSelectedItem();
-        if (s == null) return;
+        Student selected = (Student) cmbStudents.getSelectedItem();
+        if (selected == null) {
+            return;
+        }
+
+        String semStr = txtSemester.getText().trim();
+        int sem;
         try {
-            int sem = Integer.parseInt(txtSemester.getText().trim());
-            String summary = db.getResultsSummary(s.getStudentId(), sem);
+            sem = Integer.parseInt(semStr);
+        } catch (NumberFormatException nfe) {
+            txtReport.setText("Please enter a valid semester number (1-8).");
+            return;
+        }
+
+        try {
+            String summary = db.getResultsSummary(selected.getStudentId(), sem);
             StringBuilder sb = new StringBuilder();
-            sb.append("======================================================================\n");
-            sb.append("               CAMPUS COLLEGE OF ENGINEERING & TECHNOLOGY             \n");
-            sb.append("                     SEMESTER GRADE SHEET (CS2001)                    \n");
-            sb.append("======================================================================\n");
-            sb.append(String.format("Student: %-30s Roll Number: %s\n", s.getName(), s.getRollNumber()));
-            sb.append(String.format("Dept:    %-30s Semester:    %d\n", s.getDepartment(), sem));
-            sb.append("======================================================================\n");
+            sb.append("Results for ").append(selected.getName())
+              .append(" (Roll: ").append(selected.getRollNumber())
+              .append(", Department: ").append(selected.getDepartment())
+              .append(", Semester: ").append(sem).append("):\n\n");
             sb.append(summary);
             txtReport.setText(sb.toString());
-        } catch (NumberFormatException nfe) {
-            txtReport.setText("Please enter a valid numeric semester digit (1-8).");
         } catch (SQLException ex) {
-            txtReport.setText("Error retrieving exam results: " + ex.getMessage());
+            txtReport.setText("Error loading results: " + ex.getMessage());
         }
     }
 
-    @Override
     public void actionPerformed(ActionEvent e) {
-        Object src = e.getSource();
-        if (src == cmbStudents) {
-            Student s = (Student) cmbStudents.getSelectedItem();
-            if (s != null) {
-                txtSemester.setText(String.valueOf(s.getSemester()));
+        Object source = e.getSource();
+        if (source == cmbStudents) {
+            Student selected = (Student) cmbStudents.getSelectedItem();
+            if (selected != null) {
+                txtSemester.setText(String.valueOf(selected.getSemester()));
                 loadReport();
             }
-        } else if (src == btnViewResults) {
+        } else if (source == btnViewResults) {
             loadReport();
-        } else if (src == btnClear) {
+        } else if (source == btnClear) {
             txtSubject.setText("");
             txtMarks.setText("");
             txtReport.setText("");
-        } else if (src == btnAddMarks || src == btnUpdateMarks) {
-            Student s = (Student) cmbStudents.getSelectedItem();
-            if (s == null) {
-                JOptionPane.showMessageDialog(this, "Select a student first.", "Warning", JOptionPane.WARNING_MESSAGE);
+            lblStatus.setText("Fields cleared.");
+            lblStatus.setForeground(UITheme.TEXT_MUTED);
+        } else if (source == btnAddMarks || source == btnUpdateMarks) {
+            Student selected = (Student) cmbStudents.getSelectedItem();
+            if (selected == null) {
+                JOptionPane.showMessageDialog(this, "Please select a student.", "Validation Error",
+                        JOptionPane.WARNING_MESSAGE);
                 return;
             }
-            String sub = txtSubject.getText().trim();
-            if (sub.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Subject name cannot be empty.", "Input Error", JOptionPane.ERROR_MESSAGE);
+
+            String semStr = txtSemester.getText().trim();
+            String subject = txtSubject.getText().trim();
+            String marksStr = txtMarks.getText().trim();
+
+            if (semStr.isEmpty() || subject.isEmpty() || marksStr.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Please fill in Semester, Subject, and Marks.",
+                        "Validation Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }
+
+            int sem;
+            int marks;
             try {
-                int sem = Integer.parseInt(txtSemester.getText().trim());
-                int marks = Integer.parseInt(txtMarks.getText().trim());
-                if (marks < 0 || marks > 100) {
-                    JOptionPane.showMessageDialog(this, "Marks must be between 0 and 100.", "Range Error", JOptionPane.ERROR_MESSAGE);
+                sem = Integer.parseInt(semStr);
+                if (sem < 1 || sem > 8) {
+                    JOptionPane.showMessageDialog(this, "Semester must be between 1 and 8.",
+                            "Validation Error", JOptionPane.WARNING_MESSAGE);
                     return;
                 }
-                if (src == btnAddMarks) {
-                    db.addResult(s.getStudentId(), sem, sub, marks);
-                    lblStatus.setText("Added marks for " + sub + " (" + marks + ")");
-                    lblStatus.setForeground(UITheme.SUCCESS);
+            } catch (NumberFormatException nfe) {
+                JOptionPane.showMessageDialog(this, "Semester must be a valid number.",
+                        "Validation Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            try {
+                marks = Integer.parseInt(marksStr);
+                if (marks < 0 || marks > 100) {
+                    JOptionPane.showMessageDialog(this, "Marks must be between 0 and 100.",
+                            "Validation Error", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+            } catch (NumberFormatException nfe) {
+                JOptionPane.showMessageDialog(this, "Marks must be a valid number (0-100).",
+                        "Validation Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            try {
+                if (source == btnAddMarks) {
+                    db.addResult(selected.getStudentId(), sem, subject, marks);
+                    lblStatus.setText("Marks saved for " + subject + " (" + marks + ")");
+                    lblStatus.setForeground(UITheme.SUCCESS_GREEN);
                 } else {
-                    boolean ok = db.updateResult(s.getStudentId(), sem, sub, marks);
+                    boolean ok = db.updateResult(selected.getStudentId(), sem, subject, marks);
                     if (ok) {
-                        lblStatus.setText("Updated marks for " + sub + " to " + marks);
-                        lblStatus.setForeground(UITheme.SUCCESS);
+                        lblStatus.setText("Marks updated for " + subject + " to " + marks);
+                        lblStatus.setForeground(UITheme.SUCCESS_GREEN);
                     } else {
-                        lblStatus.setText("No existing subject '" + sub + "' found to update.");
-                        lblStatus.setForeground(UITheme.WARNING);
+                        lblStatus.setText("No existing result found for subject '" + subject + "' in semester " + sem + ". Use Save Marks instead.");
+                        lblStatus.setForeground(UITheme.DANGER_RED);
                     }
                 }
                 loadReport();
-            } catch (NumberFormatException nfe) {
-                JOptionPane.showMessageDialog(this, "Semester and Marks must be valid numbers.", "Input Error", JOptionPane.ERROR_MESSAGE);
             } catch (SQLException ex) {
-                JOptionPane.showMessageDialog(this, "Exam record error: " + ex.getMessage(), "Database Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Could not save result: " + ex.getMessage(),
+                        "Database Error", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
 }
 
 // =============================================================================
-// SECTION 11: FEE MANAGEMENT PANEL
+// Original FeePanel
 // =============================================================================
 
 class FeePanel extends JPanel implements ActionListener {
+
     private ERPDatabase db;
 
     private JComboBox<Student> cmbStudents;
@@ -2174,29 +2193,30 @@ class FeePanel extends JPanel implements ActionListener {
     }
 
     private void initUI() {
-        setLayout(new BorderLayout(16, 16));
+        setLayout(new BorderLayout(14, 14));
         setBackground(UITheme.CONTENT_BG);
-        setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
+        setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
-        add(UITheme.createHeading("Accounts & Fee Collection Counter"), BorderLayout.NORTH);
+        add(UITheme.createHeading("Fee Management (Simulated)"), BorderLayout.NORTH);
 
-        JPanel centerPanel = new JPanel(new BorderLayout(16, 16));
+        JPanel centerPanel = new JPanel(new BorderLayout(14, 14));
         centerPanel.setBackground(UITheme.CONTENT_BG);
 
-        // Form Card
-        JPanel formCard = UITheme.createCard();
-        formCard.setLayout(new BorderLayout(12, 14));
+        // Top Form Card
+        JPanel formCard = new JPanel(new BorderLayout(10, 10));
+        formCard.setBackground(UITheme.CARD_BG);
+        formCard.setBorder(UITheme.createCardBorder());
 
-        JPanel fieldsGrid = new JPanel(new GridLayout(4, 2, 12, 12));
+        JPanel fieldsGrid = new JPanel(new GridLayout(4, 2, 10, 10));
         fieldsGrid.setBackground(UITheme.CARD_BG);
 
         cmbStudents = new JComboBox<Student>();
-        cmbStudents.setFont(UITheme.FONT_REGULAR);
+        cmbStudents.setFont(UITheme.LABEL_FONT);
         cmbStudents.addActionListener(this);
 
-        txtSemester      = UITheme.createTextField();
-        txtTotalFee      = UITheme.createTextField();
-        txtPaymentAmount = UITheme.createTextField();
+        txtSemester = new JTextField();
+        txtTotalFee = new JTextField();
+        txtPaymentAmount = new JTextField();
 
         fieldsGrid.add(new JLabel("Select Student:"));
         fieldsGrid.add(cmbStudents);
@@ -2210,10 +2230,10 @@ class FeePanel extends JPanel implements ActionListener {
 
         JPanel buttonsRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
         buttonsRow.setBackground(UITheme.CARD_BG);
-        btnSetFee         = UITheme.createButton("Set Total Fee", UITheme.PRIMARY);
-        btnRecordPayment  = UITheme.createButton("Accept Payment", UITheme.SUCCESS);
-        btnViewFee        = UITheme.createButton("View Summary", UITheme.SECONDARY);
-        btnClear          = UITheme.createButton("Clear", UITheme.SECONDARY);
+        btnSetFee = UITheme.createButton("Set Total Fee", UITheme.PRIMARY_BLUE);
+        btnRecordPayment = UITheme.createButton("Record Payment", UITheme.SUCCESS_GREEN);
+        btnViewFee = UITheme.createButton("View Fee Status", UITheme.SECONDARY_GREY);
+        btnClear = UITheme.createButton("Clear", UITheme.SECONDARY_GREY);
 
         btnSetFee.addActionListener(this);
         btnRecordPayment.addActionListener(this);
@@ -2228,24 +2248,25 @@ class FeePanel extends JPanel implements ActionListener {
 
         centerPanel.add(formCard, BorderLayout.NORTH);
 
-        // Bottom Summary & Receipt Card
-        JPanel receiptCard = UITheme.createCard();
-        receiptCard.setLayout(new BorderLayout(12, 12));
+        // Bottom Card: Balance Summary + Receipt Area
+        JPanel receiptCard = new JPanel(new BorderLayout(10, 10));
+        receiptCard.setBackground(UITheme.CARD_BG);
+        receiptCard.setBorder(UITheme.createCardBorder());
 
-        JPanel summaryBar = new JPanel(new GridLayout(1, 3, 16, 0));
+        JPanel summaryBar = new JPanel(new GridLayout(1, 3, 12, 0));
         summaryBar.setBackground(UITheme.CARD_BG);
 
-        lblSummaryTotal   = new JLabel("Total Fee: Rs. 0");
-        lblSummaryPaid    = new JLabel("Paid: Rs. 0");
+        lblSummaryTotal = new JLabel("Total Fee: Rs. 0");
+        lblSummaryPaid = new JLabel("Paid: Rs. 0");
         lblSummaryPending = new JLabel("Pending: Rs. 0");
 
-        lblSummaryTotal.setFont(UITheme.FONT_SECTION);
-        lblSummaryPaid.setFont(UITheme.FONT_SECTION);
-        lblSummaryPending.setFont(UITheme.FONT_SECTION);
+        lblSummaryTotal.setFont(UITheme.SUBTITLE_FONT);
+        lblSummaryPaid.setFont(UITheme.SUBTITLE_FONT);
+        lblSummaryPending.setFont(UITheme.SUBTITLE_FONT);
 
-        lblSummaryTotal.setForeground(UITheme.TEXT_MAIN);
-        lblSummaryPaid.setForeground(UITheme.SUCCESS);
-        lblSummaryPending.setForeground(UITheme.DANGER);
+        lblSummaryTotal.setForeground(UITheme.TEXT_DARK);
+        lblSummaryPaid.setForeground(UITheme.SUCCESS_GREEN);
+        lblSummaryPending.setForeground(UITheme.DANGER_RED);
 
         summaryBar.add(lblSummaryTotal);
         summaryBar.add(lblSummaryPaid);
@@ -2254,14 +2275,14 @@ class FeePanel extends JPanel implements ActionListener {
 
         txtReceipt = new JTextArea();
         txtReceipt.setEditable(false);
-        txtReceipt.setFont(UITheme.FONT_MONO);
+        txtReceipt.setFont(UITheme.MONO_FONT);
         receiptCard.add(new JScrollPane(txtReceipt), BorderLayout.CENTER);
 
         centerPanel.add(receiptCard, BorderLayout.CENTER);
         add(centerPanel, BorderLayout.CENTER);
 
-        lblStatus = new JLabel("Initialize semester fee or record simulated payments.");
-        lblStatus.setFont(UITheme.FONT_REGULAR);
+        lblStatus = new JLabel("Set semester fee or record a simulated payment.");
+        lblStatus.setFont(UITheme.BOLD_FONT);
         lblStatus.setForeground(UITheme.TEXT_MUTED);
         add(lblStatus, BorderLayout.SOUTH);
     }
@@ -2270,122 +2291,219 @@ class FeePanel extends JPanel implements ActionListener {
         cmbStudents.removeActionListener(this);
         cmbStudents.removeAllItems();
         try {
-            ArrayList<Student> list = db.getAllStudents();
-            for (int i = 0; i < list.size(); i++) {
-                cmbStudents.addItem(list.get(i));
+            ArrayList<Student> students = db.getAllStudents();
+            for (int i = 0; i < students.size(); i++) {
+                cmbStudents.addItem(students.get(i));
             }
-            if (list.size() > 0) {
-                Student s = (Student) cmbStudents.getSelectedItem();
-                txtSemester.setText(String.valueOf(s.getSemester()));
-                loadFeeSummary();
+            if (students.size() > 0) {
+                Student first = (Student) cmbStudents.getSelectedItem();
+                txtSemester.setText(String.valueOf(first.getSemester()));
+                loadFeeStatus();
             } else {
-                txtReceipt.setText("No registered students found.");
+                txtReceipt.setText("No students found in database.");
             }
         } catch (SQLException ex) {
-            lblStatus.setText("Error: " + ex.getMessage());
-            lblStatus.setForeground(UITheme.DANGER);
+            lblStatus.setText("Error loading students: " + ex.getMessage());
+            lblStatus.setForeground(UITheme.DANGER_RED);
         } finally {
             cmbStudents.addActionListener(this);
         }
     }
 
-    private void loadFeeSummary() {
-        Student s = (Student) cmbStudents.getSelectedItem();
-        if (s == null) return;
+    private void loadFeeStatus() {
+        Student selected = (Student) cmbStudents.getSelectedItem();
+        if (selected == null) {
+            return;
+        }
+
+        String semStr = txtSemester.getText().trim();
+        int sem;
         try {
-            int sem = Integer.parseInt(txtSemester.getText().trim());
-            int[] details = db.getFeeDetails(s.getStudentId(), sem);
-            if (details != null) {
-                int tot = details[0];
-                int paid = details[1];
-                int due = tot - paid;
-                lblSummaryTotal.setText("Total Fee: Rs. " + tot);
+            sem = Integer.parseInt(semStr);
+        } catch (NumberFormatException nfe) {
+            txtReceipt.setText("Please enter a valid semester number (1-8).");
+            return;
+        }
+
+        try {
+            int[] fee = db.getFeeDetails(selected.getStudentId(), sem);
+            if (fee != null) {
+                int total = fee[0];
+                int paid = fee[1];
+                int pending = total - paid;
+
+                lblSummaryTotal.setText("Total Fee: Rs. " + total);
                 lblSummaryPaid.setText("Paid: Rs. " + paid);
-                lblSummaryPending.setText("Pending: Rs. " + due);
-                txtTotalFee.setText(String.valueOf(tot));
+                lblSummaryPending.setText("Pending: Rs. " + pending);
+
+                txtTotalFee.setText(String.valueOf(total));
 
                 StringBuilder sb = new StringBuilder();
-                sb.append("======================================================================\n");
-                sb.append("               CAMPUS COLLEGE OF ENGINEERING & TECHNOLOGY             \n");
-                sb.append("                      FEE COUNTER PAYMENT RECEIPT                     \n");
-                sb.append("======================================================================\n");
-                sb.append(String.format("Receipt Ref:   FEE-%d-%d-%d\n", s.getStudentId(), sem, System.currentTimeMillis() % 100000));
-                sb.append(String.format("Student Name:  %-30s Roll Number: %s\n", s.getName(), s.getRollNumber()));
-                sb.append(String.format("Department:    %-30s Semester:    %d\n", s.getDepartment(), sem));
-                sb.append("----------------------------------------------------------------------\n");
-                sb.append(String.format("Total Semester Assessment:           Rs. %,d\n", tot));
-                sb.append(String.format("Total Amount Paid to Date:           Rs. %,d\n", paid));
-                sb.append(String.format("Remaining Balance Due:               Rs. %,d\n", due));
-                sb.append("----------------------------------------------------------------------\n");
-                sb.append("Status: ").append(due == 0 ? "PAID IN FULL (CLEAR)" : "PARTIAL PAYMENT (PENDING DUES)").append("\n");
-                sb.append("Issued by: Accounts & Bursar Section, CampusERP\n");
+                sb.append("==========================================================\n");
+                sb.append("              CAMPUSERP FEE STATUS & RECEIPT              \n");
+                sb.append("==========================================================\n");
+                sb.append("Student:   ").append(selected.getName()).append("\n");
+                sb.append("Roll No:   ").append(selected.getRollNumber()).append("\n");
+                sb.append("Dept:      ").append(selected.getDepartment()).append("\n");
+                sb.append("Semester:  ").append(sem).append("\n");
+                sb.append("----------------------------------------------------------\n");
+                sb.append("Total Semester Fee:  Rs. ").append(total).append("\n");
+                sb.append("Amount Paid:         Rs. ").append(paid).append("\n");
+                sb.append("Pending Balance:     Rs. ").append(pending).append("\n");
+                sb.append("----------------------------------------------------------\n");
+                if (pending == 0) {
+                    sb.append("Status: FULLY PAID (No outstanding dues)\n");
+                } else {
+                    sb.append("Status: PARTIAL PAYMENT (Pending Rs. ").append(pending).append(")\n");
+                }
+                sb.append("==========================================================\n");
                 txtReceipt.setText(sb.toString());
             } else {
-                lblSummaryTotal.setText("Total Fee: Unset");
+                lblSummaryTotal.setText("Total Fee: Not Set");
                 lblSummaryPaid.setText("Paid: Rs. 0");
                 lblSummaryPending.setText("Pending: N/A");
-                txtReceipt.setText("No fee record initialized for " + s.getName() + " in Semester " + sem + ".\nEnter Total Semester Fee and click 'Set Total Fee'.");
+                txtReceipt.setText("No fee record found for " + selected.getName() + " in Semester " + sem + ".\n" +
+                                   "Use 'Set Total Fee' to initialize the fee for this semester.");
             }
-        } catch (NumberFormatException nfe) {
-            txtReceipt.setText("Please enter a valid numeric semester digit (1-8).");
         } catch (SQLException ex) {
-            txtReceipt.setText("Database error: " + ex.getMessage());
+            txtReceipt.setText("Error loading fee details: " + ex.getMessage());
         }
     }
 
-    @Override
     public void actionPerformed(ActionEvent e) {
-        Object src = e.getSource();
-        if (src == cmbStudents) {
-            Student s = (Student) cmbStudents.getSelectedItem();
-            if (s != null) {
-                txtSemester.setText(String.valueOf(s.getSemester()));
-                loadFeeSummary();
+        Object source = e.getSource();
+        if (source == cmbStudents) {
+            Student selected = (Student) cmbStudents.getSelectedItem();
+            if (selected != null) {
+                txtSemester.setText(String.valueOf(selected.getSemester()));
+                loadFeeStatus();
             }
-        } else if (src == btnViewFee) {
-            loadFeeSummary();
-        } else if (src == btnClear) {
+        } else if (source == btnViewFee) {
+            loadFeeStatus();
+        } else if (source == btnClear) {
             txtTotalFee.setText("");
             txtPaymentAmount.setText("");
             txtReceipt.setText("");
-        } else if (src == btnSetFee) {
-            Student s = (Student) cmbStudents.getSelectedItem();
-            if (s == null) return;
-            try {
-                int sem = Integer.parseInt(txtSemester.getText().trim());
-                int tot = Integer.parseInt(txtTotalFee.getText().trim());
-                if (tot < 0) {
-                    JOptionPane.showMessageDialog(this, "Fee cannot be negative.", "Validation Error", JOptionPane.ERROR_MESSAGE);
-                    return;
-                }
-                String msg = db.setTotalFee(s.getStudentId(), sem, tot);
-                lblStatus.setText(msg);
-                lblStatus.setForeground(UITheme.SUCCESS);
-                loadFeeSummary();
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Error setting fee: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            lblStatus.setText("Fields cleared.");
+            lblStatus.setForeground(UITheme.TEXT_MUTED);
+        } else if (source == btnSetFee) {
+            Student selected = (Student) cmbStudents.getSelectedItem();
+            if (selected == null) {
+                JOptionPane.showMessageDialog(this, "Please select a student.", "Validation Error",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
             }
-        } else if (src == btnRecordPayment) {
-            Student s = (Student) cmbStudents.getSelectedItem();
-            if (s == null) return;
+
+            String semStr = txtSemester.getText().trim();
+            String feeStr = txtTotalFee.getText().trim();
+
+            if (semStr.isEmpty() || feeStr.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Please fill in Semester and Total Semester Fee.",
+                        "Validation Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            int sem;
+            int totalFee;
             try {
-                int sem = Integer.parseInt(txtSemester.getText().trim());
-                int pay = Integer.parseInt(txtPaymentAmount.getText().trim());
-                if (pay <= 0) {
-                    JOptionPane.showMessageDialog(this, "Payment amount must be greater than zero.", "Validation Error", JOptionPane.ERROR_MESSAGE);
+                sem = Integer.parseInt(semStr);
+                if (sem < 1 || sem > 8) {
+                    JOptionPane.showMessageDialog(this, "Semester must be between 1 and 8.",
+                            "Validation Error", JOptionPane.WARNING_MESSAGE);
                     return;
                 }
-                boolean ok = db.recordPayment(s.getStudentId(), sem, pay);
-                if (ok) {
-                    lblStatus.setText("Payment of Rs. " + pay + " recorded successfully!");
-                    lblStatus.setForeground(UITheme.SUCCESS);
-                    txtPaymentAmount.setText("");
-                    loadFeeSummary();
-                } else {
-                    JOptionPane.showMessageDialog(this, "Payment exceeds remaining balance or fee not initialized.", "Payment Rejected", JOptionPane.ERROR_MESSAGE);
+            } catch (NumberFormatException nfe) {
+                JOptionPane.showMessageDialog(this, "Semester must be a valid number.",
+                        "Validation Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            try {
+                totalFee = Integer.parseInt(feeStr);
+                if (totalFee < 0) {
+                    JOptionPane.showMessageDialog(this, "Fee cannot be negative.",
+                            "Validation Error", JOptionPane.WARNING_MESSAGE);
+                    return;
                 }
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Error recording payment: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            } catch (NumberFormatException nfe) {
+                JOptionPane.showMessageDialog(this, "Total fee must be a valid whole number.",
+                        "Validation Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            try {
+                String resultMsg = db.setTotalFee(selected.getStudentId(), sem, totalFee);
+                lblStatus.setText(resultMsg);
+                if (resultMsg.startsWith("SUCCESS")) {
+                    lblStatus.setForeground(UITheme.SUCCESS_GREEN);
+                } else {
+                    lblStatus.setForeground(UITheme.DANGER_RED);
+                }
+                loadFeeStatus();
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this, "Could not set fee: " + ex.getMessage(),
+                        "Database Error", JOptionPane.ERROR_MESSAGE);
+            }
+        } else if (source == btnRecordPayment) {
+            Student selected = (Student) cmbStudents.getSelectedItem();
+            if (selected == null) {
+                JOptionPane.showMessageDialog(this, "Please select a student.", "Validation Error",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            String semStr = txtSemester.getText().trim();
+            String payStr = txtPaymentAmount.getText().trim();
+
+            if (semStr.isEmpty() || payStr.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Please fill in Semester and New Payment Amount.",
+                        "Validation Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            int sem;
+            int paymentAmount;
+            try {
+                sem = Integer.parseInt(semStr);
+                if (sem < 1 || sem > 8) {
+                    JOptionPane.showMessageDialog(this, "Semester must be between 1 and 8.",
+                            "Validation Error", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+            } catch (NumberFormatException nfe) {
+                JOptionPane.showMessageDialog(this, "Semester must be a valid number.",
+                        "Validation Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            try {
+                paymentAmount = Integer.parseInt(payStr);
+                if (paymentAmount <= 0) {
+                    JOptionPane.showMessageDialog(this, "Payment amount must be greater than zero.",
+                            "Validation Error", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+            } catch (NumberFormatException nfe) {
+                JOptionPane.showMessageDialog(this, "Payment amount must be a valid whole number.",
+                        "Validation Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            try {
+                boolean ok = db.recordPayment(selected.getStudentId(), sem, paymentAmount);
+                if (ok) {
+                    lblStatus.setText("Recorded payment of Rs. " + paymentAmount + " for " + selected.getName());
+                    lblStatus.setForeground(UITheme.SUCCESS_GREEN);
+                    txtPaymentAmount.setText("");
+                    loadFeeStatus();
+                } else {
+                    JOptionPane.showMessageDialog(this,
+                            "Payment rejected: The payment amount exceeds the pending balance, or fee has not been set yet.",
+                            "Payment Error", JOptionPane.WARNING_MESSAGE);
+                }
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this, "Could not record payment: " + ex.getMessage(),
+                        "Database Error", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
